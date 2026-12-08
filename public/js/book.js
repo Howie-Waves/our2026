@@ -74,6 +74,22 @@
         src.start(t, Math.random() * 0.3, 0.14);
       } catch (e) { /* ignore */ }
     },
+    chime(pitch) {
+      if (!this.on || !this.ctx || this.ctx.state !== 'running') return;
+      try {
+        const c = this.ctx, t = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(pitch || 659.25, t);
+        osc.frequency.exponentialRampToValueAtTime((pitch || 659.25) * 1.25, t + 0.14);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.06, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t); osc.stop(t + 0.36);
+      } catch (e) { /* ignore */ }
+    },
     toggle() { this.on = !this.on; U.ls.set('fb-sound', this.on); if (this.on) this.unlock(); return this.on; }
   });
 
@@ -92,7 +108,11 @@
     const e = U.el('div', 'sk ' + (st.style || 'photo'));
     e.dataset.id = st.id;
     const top = where === 'spread' ? st.y * 100 : where === 'top' ? st.y * 200 : (st.y - 0.5) * 200;
-    e.style.cssText = `left:${(st.x * 100).toFixed(3)}%;top:${top.toFixed(3)}%;--w:${st.w};--rot:${st.rot || 0}deg;--ar:${st.ar || 1};z-index:${st.z || 1}`;
+    const h = U.hash(st.id || 'sk');
+    const phase = -((h % 50) / 10).toFixed(2);
+    const bd = (4.4 + (h % 23) * 0.1).toFixed(2);
+    const sway = (h % 2 ? 1 : -1) * (0.9 + (h % 5) * 0.16);
+    e.style.cssText = `left:${(st.x * 100).toFixed(3)}%;top:${top.toFixed(3)}%;--w:${st.w};--rot:${st.rot || 0}deg;--ar:${st.ar || 1};--ph:${phase}s;--bd:${bd}s;--sway:${sway.toFixed(2)}deg;z-index:${st.z || 1}`;
     const ph = U.el('div', 'ph');
     let im;
     if (st.video) {
@@ -164,6 +184,7 @@
     if (p === 13 && half === 'bottom' && !custom) {
       fc.appendChild(U.el('div', 'txt letter', { text: data.letter || '' }));
       if (data.signature) fc.appendChild(U.el('div', 'txt sign', { text: data.signature }));
+      fc.appendChild(buildRsvpWidget());
     }
     if (p === 14 && half === 'bottom') {
       const b = U.el('button', 'close-book', { type: 'button', text: '合上本子' });
@@ -174,6 +195,80 @@
     (pd.stickers || []).forEach((st) => { if (intersects(st, half, p)) stk.appendChild(Book.stickerEl(st, half)); });
     fc.appendChild(stk);
     return fc;
+  }
+
+  function buildRsvpWidget() {
+    const box = U.el('div', 'rsvp-box');
+    const renderDone = (count) => {
+      box.innerHTML = '';
+      box.classList.add('done');
+      const seal = U.el('button', 'rsvp-seal', { type: 'button' });
+      const n = Math.max(1, Number(count) || 1);
+      seal.innerHTML = `<span class="rs-icon">✿</span><span class="rs-main">已拉钩约定 2027 · 一起出发 ♥</span><span class="rs-sub">已有 ${n} 位朋友许下约定</span>`;
+      seal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        Snd.unlock(); Snd.chime(784);
+        if (FB.Ambient && FB.Ambient.burst) FB.Ambient.burst(e.clientX, e.clientY, 'heart');
+      });
+      box.appendChild(seal);
+    };
+    if (U.ls.get('fb-rsvp-2027', false)) {
+      renderDone(Math.max(1, Number(data.rsvpYes) || 1));
+      return box;
+    }
+    const btns = U.el('div', 'rsvp-btns');
+    const yesB = U.el('button', 'rsvp-btn rsvp-yes', { type: 'button', text: '要！拉钩约定 ♥' });
+    const noB = U.el('button', 'rsvp-btn rsvp-no', { type: 'button', text: '不要' });
+    const sub = U.el('div', 'rsvp-count');
+    const cnt = Number(data.rsvpYes) || 0;
+    sub.textContent = cnt > 0 ? `已有 ${cnt} 位朋友选择了「要」` : '点一下，许下明年的小约定';
+
+    let dodges = 0;
+    const agree = async (ev) => {
+      if (yesB.disabled) return;
+      yesB.disabled = noB.disabled = true;
+      Snd.unlock();
+      Snd.chime(523.25);
+      setTimeout(() => Snd.chime(659.25), 110);
+      setTimeout(() => Snd.chime(783.99), 220);
+      if (FB.Ambient && FB.Ambient.burst) {
+        const x = (ev && ev.clientX) || window.innerWidth / 2;
+        const y = (ev && ev.clientY) || window.innerHeight * 0.65;
+        FB.Ambient.burst(x, y, 'heart');
+        setTimeout(() => FB.Ambient.burst(x - 65, y - 40, 'sparkle'), 150);
+        setTimeout(() => FB.Ambient.burst(x + 65, y - 30, 'heart'), 300);
+      }
+      U.ls.set('fb-rsvp-2027', true);
+      const nextCount = await FB.Store.rsvpYes(data);
+      data.rsvpYes = nextCount;
+      renderDone(nextCount);
+      U.toast('拉钩上吊一百年不许变，2027 也要一起呀 ♥', 3600);
+    };
+    yesB.addEventListener('click', (e) => { e.stopPropagation(); agree(e); });
+    noB.addEventListener('click', (e) => {
+      e.stopPropagation();
+      Snd.unlock();
+      if (dodges >= 3) { agree(e); return; }
+      dodges++;
+      Snd.tap();
+      if (dodges === 1) {
+        noB.textContent = '再想想嘛~';
+        noB.style.transform = 'translate(14%, -52%) rotate(6deg)';
+        yesB.style.transform = 'scale(1.07)';
+      } else if (dodges === 2) {
+        noB.textContent = '真的不要吗🥺';
+        noB.style.transform = 'translate(-12%, 44%) rotate(-6deg) scale(0.94)';
+        yesB.style.transform = 'scale(1.13)';
+      } else {
+        noB.textContent = '好啦当然要 ♥';
+        noB.classList.add('surrender');
+        noB.style.transform = 'translate(0, 0) scale(1)';
+        yesB.style.transform = 'scale(1.04)';
+      }
+    });
+    btns.append(yesB, noB);
+    box.append(btns, sub);
+    return box;
   }
 
   function renderFace(l, side) {
@@ -594,7 +689,12 @@
       if (FB.Lightbox && !Book.flipping()) FB.Lightbox.openFrom(sk);
       return;
     }
-    if (s === 0) { Book.flipTo(1); return; }
+    if (s === 0) {
+      if (FB.Ambient && FB.Ambient.burst) FB.Ambient.burst(e.clientX, e.clientY, 'sparkle');
+      Book.flipTo(1);
+      return;
+    }
+    if (FB.Ambient && FB.Ambient.burst) FB.Ambient.burst(e.clientX, e.clientY, 'sparkle');
   }
 
   let wheelLock = false, wheelAcc = 0, wheelTimer = 0, wheelLast = 0;
@@ -665,14 +765,14 @@
       holesDown += `<ellipse cx="${x.toFixed(1)}" cy="${(h * 0.72).toFixed(1)}" rx="${(sw * 2.3).toFixed(1)}" ry="${(sw * 1.2).toFixed(1)}"/>`;
       for (const dx of [-sw * 1.3, sw * 1.3]) {
         const xx = (x + dx).toFixed(1);
-        rings += `<path d="M${xx} ${(-h).toFixed(1)} q${(-sw * 2.6).toFixed(1)} ${h.toFixed(1)} 0 ${(2 * h).toFixed(1)}" stroke="#2f333d" stroke-width="${(sw * 1.5).toFixed(2)}"/>`;
-        rings += `<path d="M${(x + dx + sw * 0.35).toFixed(1)} ${(-h + 1).toFixed(1)} q${(-sw * 2).toFixed(1)} ${h.toFixed(1)} 0 ${(2 * h - 2).toFixed(1)}" stroke="#a7adb9" stroke-width="${(sw * 0.55).toFixed(2)}"/>`;
+        rings += `<path d="M${xx} ${(-h).toFixed(1)} q${(-sw * 2.6).toFixed(1)} ${h.toFixed(1)} 0 ${(2 * h).toFixed(1)}" stroke="#7a5b32" stroke-width="${(sw * 1.6).toFixed(2)}"/>`;
+        rings += `<path d="M${(x + dx + sw * 0.32).toFixed(1)} ${(-h + 1).toFixed(1)} q${(-sw * 2.1).toFixed(1)} ${h.toFixed(1)} 0 ${(2 * h - 2).toFixed(1)}" stroke="#ebd29d" stroke-width="${(sw * 0.65).toFixed(2)}"/>`;
       }
     }
     const H2 = 2 * h + 8;
     $.binding.insertAdjacentHTML('beforeend',
       `<svg width="${PW}" height="${H2.toFixed(1)}" viewBox="0 ${(-h - 4).toFixed(1)} ${PW} ${H2.toFixed(1)}" style="top:${(-h - 4).toFixed(1)}px" aria-hidden="true">` +
-      `<g class="holes-up" fill="rgba(30,24,18,.5)">${holesUp}</g><g fill="rgba(30,24,18,.5)">${holesDown}</g>` +
+      `<g class="holes-up" fill="rgba(46,30,16,.38)">${holesUp}</g><g fill="rgba(46,30,16,.38)">${holesDown}</g>` +
       `<g fill="none" stroke-linecap="round">${rings}</g></svg>`);
   }
 

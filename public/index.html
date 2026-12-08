@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>我们的2026</title>
 <meta name="claude:search" content="一本可以上下翻页的电子手账本，记录一年十二个月和朋友们的照片。先看到一本放在书桌上的本子，点开封面后按月往上翻，每个月是手绘风的月历，格子里贴着照片，点照片可以放大看。也可以进入贴照片模式，把照片放进日期格子里。类似翻页台历、年度相册、手账日历。">
-<meta name="theme-color" content="#3a271b">
+<meta name="theme-color" content="#241e1d">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%228%22 y=%2214%22 width=%2248%22 height=%2242%22 rx=%226%22 fill=%22%23ecd08a%22/%3E%3Cpath d=%22M16 10v10M26 10v10M36 10v10M46 10v10%22 stroke=%22%233f352c%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2232%22 cy=%2236%22 r=%228%22 fill=%22%23dd7f99%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -36,8 +36,12 @@
 </nav>
 <div id="picker" role="dialog" aria-label="跳到某一页" hidden></div>
 
+<div id="top-left">
+  <button id="btn-rand" type="button" aria-label="随机翻看一张回忆"><span class="spark-ic">✦</span>随机回忆</button>
+</div>
+
 <div id="corner">
-  <button id="btn-sound" type="button" aria-label="声音开关">♪</button>
+  <button id="btn-sound" type="button" aria-label="声音开关"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="note">♪</span></button>
   <button id="btn-edit" type="button" hidden><span class="plus-ic">＋</span>贴照片</button>
 </div>
 
@@ -53,6 +57,7 @@
 <script src="js/editor.js"></script>
 <script src="js/ambient.js"></script>
 <script src="js/music.js"></script>
+<script src="js/intro.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
   const FB = window.FB, U = FB.U;
   const A = (FB.Ambient = {});
   const KIND = ['dust', 'snow', 'spark', 'petal', 'drop', 'petal', 'firefly', 'bubble', 'sparkle', 'leaf', 'osmanthus', 'leaf', 'snow', 'dust', 'dust'];
-  let cv, ctx, W = 0, H = 0, dpr = 1, parts = [], kind = 'dust', raf = 0, last = 0, running = false;
+  let cv, ctx, W = 0, H = 0, dpr = 1, parts = [], bursts = [], kind = 'dust', raf = 0, last = 0, running = false;
   const sprites = {};
 
   function sprite(k, variant) {
@@ -34,6 +34,13 @@
     } else if (k === 'osmanthus') {
       g.fillStyle = ['#f4b942', '#f7cd63', '#ec9f2e'][variant];
       for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.beginPath(); g.arc(mid + Math.cos(a) * 6, mid + Math.sin(a) * 6, 6, 0, Math.PI * 2); g.fill(); }
+    } else if (k === 'heart') {
+      g.fillStyle = ['#e67a84', '#f2a2a8', '#e5b869'][variant];
+      g.beginPath();
+      g.moveTo(mid, mid + 14);
+      g.bezierCurveTo(mid - 22, mid - 2, mid - 16, mid - 20, mid, mid - 7);
+      g.bezierCurveTo(mid + 16, mid - 20, mid + 22, mid - 2, mid, mid + 14);
+      g.fill();
     }
     return (sprites[key] = c);
   }
@@ -96,13 +103,63 @@
         ctx.drawImage(img, p.x - sz / 2, p.y - sz / 2, sz, sz);
       }
     }
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.t += dt;
+      if (b.t >= b.dur) { bursts.splice(i, 1); continue; }
+      const u = b.t / b.dur;
+      b.x += (b.vx + Math.sin(b.t * 5 + b.ph) * b.sway) * dt;
+      b.y += b.vy * dt;
+      b.vy += b.g * dt;
+      b.vx *= 0.98;
+      const alpha = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85;
+      const sc = b.k === 'heart' ? (0.7 + 0.55 * Math.sin(Math.min(1, u * 2.2) * Math.PI * 0.5)) : (1 - u * 0.35);
+      const sz = b.size * sc;
+      const img = sprite(b.k, b.v);
+      ctx.globalAlpha = Math.max(0, alpha * 0.95);
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.rot + Math.sin(b.t * 4 + b.ph) * 0.2);
+      ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+    }
     ctx.globalAlpha = 1;
     raf = running ? requestAnimationFrame(frame) : 0;
   }
 
   function start() { if (running || FB.reduced) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
   function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); }
-  A.setPage = function (p) { kind = KIND[p] || 'dust'; };
+  A.setPage = function (p) {
+    kind = KIND[p] || 'dust';
+    const M = p >= 1 && p <= 12 && FB.Art && FB.Art.MONTHS[p - 1];
+    const glow = (M && M.glow) || 'rgba(255, 206, 140, 0.38)';
+    document.documentElement.style.setProperty('--season-glow', glow);
+  };
+  A.burst = function (x, y, mode) {
+    if (FB.reduced || !ctx) return;
+    if (!running) start();
+    const isHeart = mode === 'heart';
+    const n = isHeart ? 14 : 11;
+    for (let i = 0; i < n; i++) {
+      const ang = isHeart ? (-Math.PI / 2 + (Math.random() - 0.5) * 1.35) : (Math.random() * Math.PI * 2);
+      const spd = isHeart ? (70 + Math.random() * 120) : (40 + Math.random() * 95);
+      bursts.push({
+        k: isHeart ? 'heart' : 'sparkle',
+        v: (Math.random() * 3) | 0,
+        x: x + (Math.random() - 0.5) * 18,
+        y: y + (Math.random() - 0.5) * 18,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (isHeart ? 30 : 12),
+        g: isHeart ? -26 : 36,
+        sway: isHeart ? (14 + Math.random() * 16) : 4,
+        rot: (Math.random() - 0.5) * 0.4,
+        ph: Math.random() * Math.PI * 2,
+        size: isHeart ? (18 + Math.random() * 14) : (12 + Math.random() * 12),
+        t: 0,
+        dur: isHeart ? (1.05 + Math.random() * 0.55) : (0.65 + Math.random() * 0.45)
+      });
+    }
+  };
   A.pause = function (on) { cv.style.display = on ? 'none' : ''; if (on) stop(); else start(); };
 
   /* ---- things on the desk (only where there is room beside the book) ---- */

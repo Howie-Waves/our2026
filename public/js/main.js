@@ -3,7 +3,7 @@
   'use strict';
   const FB = window.FB, U = FB.U, CFG = FB.CFG;
   const $ = (q) => document.querySelector(q);
-  const DEFAULT_LETTER = '亲爱的你们：\n这一年过得好快。翻着这本本子，才发现我们一起做了这么多事：吃过的蛋糕，看过的晚霞，一起熬过的夜，还有笑到肚子疼的那些瞬间。\n谢谢你们出现在我的 2026。\n明年，也要一起。';
+  const DEFAULT_LETTER = '亲爱的你们：\n这一年过得好快。翻着这本本子，才发现我们一起做了这么多事：吃过的蛋糕，看过的晚霞，一起熬过的夜，还有笑到肚子疼的那些瞬间。\n\n2027还要一起吗？';
   const params = new URLSearchParams(location.search);
 
   const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
@@ -15,6 +15,8 @@
     s.rot = num(s.rot, 0);
     s.z = Math.round(num(s.z, 1));
     s.style = ['photo', 'polaroid', 'plain', 'cutout'].indexOf(s.style) >= 0 ? s.style : 'photo';
+    if (s.likes != null) s.likes = Math.max(0, Math.round(num(s.likes, 0)));
+    if (s.notes != null && !Array.isArray(s.notes)) delete s.notes;
     return s;
   }
   function normalize(b) {
@@ -22,7 +24,7 @@
     b.version = 1;
     b.year = Math.round(num(b.year, CFG.year));
     if (typeof b.title !== 'string') b.title = '我们的一年';
-    if (typeof b.subtitle !== 'string') b.subtitle = '和你们一起的每一天';
+    if (typeof b.subtitle !== 'string') b.subtitle = '对的时间点';
     if (typeof b.letter !== 'string') b.letter = DEFAULT_LETTER;
     if (typeof b.signature !== 'string') b.signature = '';
     if (typeof b.desk !== 'string') b.desk = null;
@@ -54,6 +56,13 @@
       b.addEventListener('click', () => { picker.hidden = true; FB.Snd.unlock(); FB.Book.flipTo(p); });
       picker.appendChild(b);
     });
+    const replayB = U.el('button', 'full-row', { type: 'button', text: '🎬 重温电影胶片开场' });
+    replayB.addEventListener('click', () => {
+      picker.hidden = true;
+      FB.Snd.unlock();
+      if (FB.Intro) FB.Intro.play(FB.Book.data(), () => { if (FB.Book.state() !== 0) FB.Book.flipTo(0); });
+    });
+    picker.appendChild(replayB);
     label.addEventListener('click', (e) => {
       e.stopPropagation();
       picker.hidden = !picker.hidden;
@@ -64,6 +73,8 @@
       label.textContent = FB.Book.pageName(s);
       prev.disabled = s <= 0;
       next.disabled = s >= FB.Book.LAST;
+      const M = s >= 1 && s <= 12 && FB.Art.MONTHS[s - 1];
+      document.documentElement.style.setProperty('--accent', (M && M.color) || '#c89b5a');
     };
     FB.Book.on('change', update);
     FB.Book.on('change', (s) => { if (s > 0) hideHint(); });
@@ -88,7 +99,7 @@
     try { history.replaceState(null, '', s ? '#' + FB.Book.pageId(s) : location.pathname + location.search); } catch (e) { /* ignore */ }
     if (FB.Editor.on) { hideHint(); return; }
     if (window.innerWidth > window.innerHeight * 1.25 && window.innerHeight < 500) { hint('把手机竖过来看，本子会大一些', false, 5000); return; }
-    if (s === 0) { hint('轻点封面，翻开它', true); return; }
+    if (s === 0) { hint('轻触封面，翻开我们的 2026 ✦', true); return; }
     if (!shownSwipe) {
       shownSwipe = true;
       U.ls.set('fb-swipe-hint', true);
@@ -105,8 +116,9 @@
 
   /* ---------------- corner buttons ---------------- */
   function setupCorner() {
-    const snd = $('#btn-sound'), ed = $('#btn-edit');
+    const snd = $('#btn-sound'), ed = $('#btn-edit'), rand = $('#btn-rand');
     snd.addEventListener('click', (e) => { e.stopPropagation(); FB.Music.toggle(); });
+    if (rand) rand.addEventListener('click', (e) => { e.stopPropagation(); FB.Snd.unlock(); FB.Lightbox.openRandom(); });
     if (FB.Store.openEdit !== false || params.has('edit') || window.FB_PREVIEW) {
       ed.hidden = false;
       ed.addEventListener('click', () => { FB.Snd.unlock(); FB.Editor.enter(); });
@@ -147,16 +159,24 @@
     FB.Music.init((custom && custom.music) || []);
     FB.Book.on('settle', onSettle);
     const bk = $('#book');
-    bk.classList.remove('pre');
-    bk.classList.add('enter');
     const hot = window.claude && window.claude.hot;
     if (hot && hot.snapshot) { try { hot.snapshot(() => ({ s: FB.Book.state() })); } catch (e) { /* ignore */ } }
     const resume = hot && hot.data && typeof hot.data.s === 'number' ? hot.data.s : 0;
     const target = resume || parseHash();
-    setTimeout(() => {
-      if (target > 0) FB.Book.flipTo(target); else onSettle(0);
-      if (params.has('edit') && FB.Store.mode === 'server') FB.Editor.enter();
-    }, FB.reduced ? 100 : 1000);
+    const revealBook = () => {
+      bk.classList.remove('pre');
+      bk.classList.add('enter');
+      setTimeout(() => {
+        if (target > 0) FB.Book.flipTo(target); else onSettle(0);
+        if (params.has('edit') && FB.Store.mode === 'server') FB.Editor.enter();
+      }, FB.reduced ? 100 : 950);
+    };
+    const wantIntro = target === 0 && !params.has('edit') && !params.has('nointro') && FB.Intro && !FB.reduced;
+    if (wantIntro) {
+      FB.Intro.play(data, revealBook);
+    } else {
+      revealBook();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

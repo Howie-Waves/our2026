@@ -62,14 +62,20 @@
     toastTimer = setTimeout(() => t.classList.remove('on'), ms || 2600);
   };
 
-  /* ---- simple dialog: fields [{id,label,value,multiline,placeholder,type}] -> values | null ---- */
+  /* ---- boutique stationery dialog: fields [{id,label,value,multiline,placeholder,type}] -> values | null ---- */
   U.dialog = function (opt) {
     return new Promise((resolve) => {
       const bg = U.el('div', 'mbg');
       const m = U.el('form', 'modal');
       m.setAttribute('role', 'dialog');
-      m.appendChild(U.el('h3', '', { text: opt.title || '' }));
-      if (opt.text) m.appendChild(U.el('p', '', { text: opt.text }));
+      const head = U.el('div', 'modal-head');
+      const hWrap = U.el('div', 'modal-title-wrap');
+      hWrap.appendChild(U.el('div', 'modal-eyebrow', { text: opt.eyebrow || '✦ 2026 · 手账便签' }));
+      hWrap.appendChild(U.el('h3', '', { text: opt.title || '' }));
+      const closeX = U.el('button', 'modal-x', { type: 'button', 'aria-label': '关闭', text: '✕' });
+      head.append(hWrap, closeX);
+      m.appendChild(head);
+      if (opt.text) m.appendChild(U.el('p', 'modal-desc', { text: opt.text }));
       const inputs = {};
       (opt.fields || []).forEach((f, i) => {
         const id = 'dlg-' + f.id;
@@ -80,16 +86,24 @@
           row.appendChild(inp); row.appendChild(document.createTextNode(f.label));
           m.appendChild(row); inputs[f.id] = inp; return;
         }
-        if (f.label) m.appendChild(U.el('label', '', { for: id, text: f.label }));
-        const inp = f.multiline ? U.el('textarea', '', { id, rows: f.rows || 6 }) : U.el('input', '', { id, type: f.type || 'text', autocomplete: 'off' });
+        const fld = U.el('div', 'modal-fld' + (f.multiline ? ' is-paper' : ''));
+        if (f.label) fld.appendChild(U.el('label', '', { for: id, text: f.label }));
+        const inp = f.multiline ? U.el('textarea', '', { id, rows: f.rows || 4 }) : U.el('input', '', { id, type: f.type || 'text', autocomplete: 'off' });
         inp.value = f.value == null ? '' : f.value;
         if (f.placeholder) inp.placeholder = f.placeholder;
         if (f.maxlength) inp.maxLength = f.maxlength;
-        m.appendChild(inp); inputs[f.id] = inp;
-        if (i === 0) setTimeout(() => { try { inp.focus(); } catch (e) { /* ignore */ } }, 60);
+        fld.appendChild(inp);
+        if (f.multiline && f.maxlength) {
+          const cnt = U.el('span', 'fld-cnt', { text: `${inp.value.length} / ${f.maxlength}` });
+          inp.addEventListener('input', () => { cnt.textContent = `${inp.value.length} / ${f.maxlength}`; });
+          fld.appendChild(cnt);
+        }
+        m.appendChild(fld);
+        inputs[f.id] = inp;
+        if (i === 0) setTimeout(() => { try { inp.focus(); } catch (e) { /* ignore */ } }, 90);
       });
       const btns = U.el('div', 'btns');
-      const cancel = U.el('button', '', { type: 'button', text: opt.cancelText || '取消' });
+      const cancel = U.el('button', 'btn-cancel', { type: 'button', text: opt.cancelText || '取消' });
       const ok = U.el('button', 'pri', { type: 'submit', text: opt.okText || '好' });
       if (opt.cancelText !== false) btns.appendChild(cancel);
       btns.appendChild(ok);
@@ -99,7 +113,7 @@
       const done = (v) => { bg.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
       const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } e.stopPropagation(); };
       document.addEventListener('keydown', onKey, true);
-      cancel.onclick = () => done(null);
+      cancel.onclick = closeX.onclick = () => done(null);
       bg.addEventListener('pointerdown', (e) => { if (e.target === bg) done(null); });
       m.onsubmit = (e) => {
         e.preventDefault();

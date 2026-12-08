@@ -123,6 +123,37 @@
       return null;
     },
 
+    async like(pageId, stickerId, delta) {
+      if (this.mode === 'server') {
+        const r = await fetch('api/like', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ pageId, stickerId, delta: delta === -1 ? -1 : 1 })
+        });
+        if (r.ok) {
+          const j = await r.json().catch(() => null);
+          if (j && typeof j.likes === 'number') return j.likes;
+        }
+      }
+      return null;
+    },
+
+    async rsvpYes(book) {
+      if (this.mode === 'server') {
+        const r = await fetch('api/rsvp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+        if (r.ok) {
+          const j = await r.json().catch(() => null);
+          if (j && typeof j.rsvpYes === 'number') return j.rsvpYes;
+        }
+      }
+      if (book) {
+        book.rsvpYes = (Number(book.rsvpYes) || 0) + 1;
+        try { await IDB.set('book', book); } catch (e) { /* ignore */ }
+        return book.rsvpYes;
+      }
+      return 1;
+    },
+
     /* store an image; returns the src to put into book.json */
     async upload(blob, ext) {
       if (this.mode === 'server') {

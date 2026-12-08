@@ -1,29 +1,29 @@
-/* Default hand-drawn page art (used until a page gets its own image), calendar maths and festival labels. */
+/* Keepsake editorial artwork: linen & gold-foil cover, soft watercolor monthly vignettes,
+   airy Hobonichi-inspired calendar grid, and warm stationery ending pages. */
 (function () {
   'use strict';
   const FB = window.FB, U = FB.U, CFG = FB.CFG;
   const NS = 'http://www.w3.org/2000/svg';
-  const W = 1200, H = 900;                      // one half page, in design units
-  const INK = '#3f352c', SOFT = '#8a7663';
+  const W = 1200, H = 900;
+  const INK = '#43362c', SOFT = '#8c7866', GOLD = '#b99357', GOLD_LT = '#dcc18d';
   const CN = "'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', serif";
   const HAND = "'Playpen Sans', 'LXGW WenKai', cursive";
 
   const MONTHS = [
-    { en: 'Jan.', color: '#6f93bf', tint: '#e4ecf6', pat: 'snow', motif: 'snowman' },
-    { en: 'Feb.', color: '#d0625f', tint: '#f9e2de', pat: 'dot', motif: 'lantern' },
-    { en: 'Mar.', color: '#de8ea6', tint: '#fbe6ec', pat: 'flower', motif: 'blossom' },
-    { en: 'Apr.', color: '#5f9e9a', tint: '#e0efed', pat: 'drop', motif: 'umbrella' },
-    { en: 'May.', color: '#dd7f99', tint: '#fbe3ea', pat: 'flower', motif: 'bouquet' },
-    { en: 'Jun.', color: '#6faa63', tint: '#e5f1dd', pat: 'dot', motif: 'melon' },
-    { en: 'Jul.', color: '#4f8fc2', tint: '#ddeaf6', pat: 'wave', motif: 'boat' },
-    { en: 'Aug.', color: '#d99f32', tint: '#fbefd3', pat: 'star', motif: 'icecream' },
-    { en: 'Sep.', color: '#d17f47', tint: '#f8e5d8', pat: 'dot', motif: 'leaves' },
-    { en: 'Oct.', color: '#c08f31', tint: '#f6ebd0', pat: 'star', motif: 'moon' },
-    { en: 'Nov.', color: '#c76f44', tint: '#f6e0d4', pat: 'flower', motif: 'persimmon' },
-    { en: 'Dec.', color: '#4f8a6c', tint: '#dfeee5', pat: 'snow', motif: 'tree' }
+    { en: 'Jan.', full: 'January', cn: '一月', poet: '凛冬散尽，星河长明', season: 'WINTER', color: '#6e8ca8', tint: '#e6edf4', glow: 'rgba(138, 176, 212, 0.24)', motif: 'snowman' },
+    { en: 'Feb.', full: 'February', cn: '二月', poet: '灯火可亲，岁岁平安', season: 'WINTER', color: '#c8655c', tint: '#f8e5e1', glow: 'rgba(232, 128, 104, 0.28)', motif: 'lantern' },
+    { en: 'Mar.', full: 'March', cn: '三月', poet: '春风有信，花开有期', season: 'SPRING', color: '#d0859a', tint: '#faeaef', glow: 'rgba(236, 162, 186, 0.26)', motif: 'blossom' },
+    { en: 'Apr.', full: 'April', cn: '四月', poet: '微雨过，小荷初晴', season: 'SPRING', color: '#629790', tint: '#e4f0ee', glow: 'rgba(128, 194, 184, 0.24)', motif: 'umbrella' },
+    { en: 'May.', full: 'May', cn: '五月', poet: '人间五月，温柔满怀', season: 'SPRING', color: '#cc7c8f', tint: '#f9e7ec', glow: 'rgba(230, 148, 172, 0.26)', motif: 'bouquet' },
+    { en: 'Jun.', full: 'June', cn: '六月', poet: '盛夏将至，万物可爱', season: 'SUMMER', color: '#729c68', tint: '#e8f2e4', glow: 'rgba(154, 204, 138, 0.24)', motif: 'melon' },
+    { en: 'Jul.', full: 'July', cn: '七月', poet: '晚风吹过，热烈的夏', season: 'SUMMER', color: '#558ab3', tint: '#e2edf6', glow: 'rgba(118, 176, 222, 0.26)', motif: 'boat' },
+    { en: 'Aug.', full: 'August', cn: '八月', poet: '蝉鸣橘汽，长日留念', season: 'SUMMER', color: '#c9953e', tint: '#faf0d8', glow: 'rgba(238, 192, 102, 0.28)', motif: 'icecream' },
+    { en: 'Sep.', full: 'September', cn: '九月', poet: '秋风起时，刚好想你', season: 'AUTUMN', color: '#c27b4b', tint: '#f7e8dc', glow: 'rgba(224, 150, 98, 0.28)', motif: 'leaves' },
+    { en: 'Oct.', full: 'October', cn: '十月', poet: '月色温柔，人间圆满', season: 'AUTUMN', color: '#b88b3a', tint: '#f6edd6', glow: 'rgba(230, 184, 94, 0.28)', motif: 'moon' },
+    { en: 'Nov.', full: 'November', cn: '十一月', poet: '落叶知秋，暖茶相伴', season: 'AUTUMN', color: '#b86c48', tint: '#f5e3d8', glow: 'rgba(216, 132, 92, 0.26)', motif: 'persimmon' },
+    { en: 'Dec.', full: 'December', cn: '十二月', poet: '岁末将至，敬颂冬绥', season: 'WINTER', color: '#528067', tint: '#e3efe8', glow: 'rgba(142, 196, 162, 0.24)', motif: 'tree' }
   ];
 
-  /* festival and solar-term labels; lunar dates are for 2026 */
   const FIXED = { '01-01': '元旦', '02-14': '情人节', '03-08': '妇女节', '04-01': '愚人节', '05-01': '劳动节', '05-04': '青年节', '06-01': '儿童节', '09-10': '教师节', '10-01': '国庆', '12-24': '平安夜', '12-25': '圣诞', '12-31': '跨年' };
   const Y2026 = {
     '01-05': '小寒', '01-20': '大寒', '01-26': '腊八', '02-04': '立春', '02-16': '除夕', '02-17': '春节', '02-18': '雨水',
@@ -40,7 +40,7 @@
     return out.slice(0, 2);
   }
 
-  /* ---- calendar grid geometry (bottom half of a month page) ---- */
+  /* ---- calendar grid geometry (kept exact for existing photo placement) ---- */
   const GRID = { x0: 54, x1: 1146, y0: 118, y1: 866 };
   function defaultGrid(year, m) {
     const first = U.firstWeekdayMon(year, m), days = U.daysInMonth(year, m);
@@ -49,7 +49,6 @@
       rows: Math.ceil((first + days) / 7), first, days, year, month: m
     };
   }
-  /* grid in full-page fractions; a custom image only has one if its grid was marked in the editor */
   function gridFor(p, book) {
     if (p < 1 || p > 12) return null;
     const pd = book.pages['m' + p] || {};
@@ -76,7 +75,7 @@
     return cells(g).find((c) => x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h) || null;
   }
 
-  /* ---- svg + rough.js helpers ---- */
+  /* ---- SVG helpers ---- */
   function mk(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
     if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -86,398 +85,450 @@
   function newSvg() {
     return mk('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' });
   }
-  function pen(svg, seed) {
-    const rc = window.rough ? window.rough.svg(svg) : null;
-    let n = (Math.abs(seed) % 2147483646) + 1;
-    const o = (opt) => { n = (n * 16807) % 2147483647; return Object.assign({ seed: n, stroke: INK, strokeWidth: 3, roughness: 1.1, bowing: 1.1, fillWeight: 2.2, hachureGap: 9 }, opt || {}); };
-    const add = (node, g) => { if (node) (g || svg).appendChild(node); return node; };
-    const safe = (fn) => (...a) => (rc ? fn(...a) : null);
-    return {
-      line: safe((x1, y1, x2, y2, opt, g) => add(rc.line(x1, y1, x2, y2, o(opt)), g)),
-      rect: safe((x, y, w, h, opt, g) => add(rc.rectangle(x, y, w, h, o(opt)), g)),
-      circle: safe((x, y, d, opt, g) => add(rc.circle(x, y, d, o(opt)), g)),
-      ellipse: safe((x, y, w, h, opt, g) => add(rc.ellipse(x, y, w, h, o(opt)), g)),
-      poly: safe((pts, opt, g) => add(rc.polygon(pts, o(opt)), g)),
-      path: safe((d, opt, g) => add(rc.path(d, o(opt)), g)),
-      curve: safe((pts, opt, g) => add(rc.curve(pts, o(opt)), g)),
-      arc: safe((x, y, w, h, a0, a1, closed, opt, g) => add(rc.arc(x, y, w, h, a0, a1, closed, o(opt)), g))
-    };
-  }
   function text(parent, x, y, str, a) {
     const t = mk('text', Object.assign({ x, y, fill: INK, 'font-family': CN, 'font-size': 40 }, a || {}), parent);
     t.textContent = str;
     return t;
   }
   function group(parent, tf) { return mk('g', tf ? { transform: tf } : {}, parent); }
-  function mix(a, b, t) {
-    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
-    const c = [16, 8, 0].map((s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t));
-    return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
-  }
-  const solid = (fill, extra) => Object.assign({ fill, fillStyle: 'solid' }, extra || {});
-
-  function star4(P, x, y, r, col, g) {
-    const k = r * 0.18;
-    P.path(`M${x} ${y - r} Q${x + k} ${y - k} ${x + r} ${y} Q${x + k} ${y + k} ${x} ${y + r} Q${x - k} ${y + k} ${x - r} ${y} Q${x - k} ${y - k} ${x} ${y - r}Z`, solid(col, { strokeWidth: 2.2, roughness: 0.8 }), g);
-  }
-  function flower5(P, x, y, r, col, center, g) {
-    for (let k = 0; k < 5; k++) {
-      const a = (k * 72 - 90) * Math.PI / 180;
-      P.circle(x + Math.cos(a) * r * 0.56, y + Math.sin(a) * r * 0.56, r * 0.8, solid(col, { strokeWidth: 2.2 }), g);
-    }
-    P.circle(x, y, r * 0.42, solid(center || '#f2c35c', { strokeWidth: 2 }), g);
-  }
-  function leafShape(P, svg, x, y, len, ang, col, vein) {
-    const g = group(svg, `translate(${x} ${y}) rotate(${ang})`);
-    P.path(`M0 0 Q${len * 0.45} ${-len * 0.34} ${len} 0 Q${len * 0.45} ${len * 0.34} 0 0Z`, solid(col, { strokeWidth: 2.4 }), g);
-    if (vein !== false) P.line(0, 0, len * 0.92, 0, { strokeWidth: 1.8, roughness: 0.6 }, g);
-    return g;
-  }
-  function flake(P, x, y, r, col, g) {
-    for (let k = 0; k < 3; k++) {
-      const a = k * Math.PI / 3;
-      P.line(x - Math.cos(a) * r, y - Math.sin(a) * r, x + Math.cos(a) * r, y + Math.sin(a) * r, { stroke: col, strokeWidth: 2.6, roughness: 0.6 }, g);
-    }
-  }
-  function cloud(P, x, y, s, g) {
-    P.path(`M${x - 120 * s} ${y + 40 * s} Q${x - 160 * s} ${y - 10 * s} ${x - 86 * s} ${y - 22 * s} Q${x - 64 * s} ${y - 86 * s} ${x} ${y - 62 * s} Q${x + 64 * s} ${y - 104 * s} ${x + 104 * s} ${y - 30 * s} Q${x + 166 * s} ${y - 20 * s} ${x + 132 * s} ${y + 40 * s} Z`, solid('#fffdf7', { strokeWidth: 2.8 }), g);
-  }
-  function tape(svg, x, y, ang, col, w, h) {
-    w = w || 150; h = h || 44;
-    const g = group(svg, `translate(${x} ${y}) rotate(${ang})`);
-    mk('path', { d: `M${-w / 2} ${-h / 2} L${w / 2 - 4} ${-h / 2 + 3} L${w / 2} ${-h / 6} L${w / 2 - 5} ${h / 6} L${w / 2} ${h / 2} L${-w / 2 + 3} ${h / 2 - 2} L${-w / 2 - 3} ${h / 5} L${-w / 2 + 2} ${-h / 6} Z`, fill: col, opacity: 0.62 }, g);
-  }
-  function patternDef(svg, id, kind, color, tint) {
-    const defs = mk('defs', {}, svg);
-    const p = mk('pattern', { id, patternUnits: 'userSpaceOnUse', width: 56, height: 56, patternTransform: 'rotate(14)' }, defs);
-    mk('rect', { width: 56, height: 56, fill: tint }, p);
-    const c = color;
-    if (kind === 'flower') {
-      for (let k = 0; k < 5; k++) { const a = k * 72 * Math.PI / 180; mk('circle', { cx: 18 + Math.cos(a) * 6, cy: 18 + Math.sin(a) * 6, r: 4.6, fill: c, opacity: 0.85 }, p); }
-      mk('circle', { cx: 18, cy: 18, r: 3, fill: '#f6d27a' }, p);
-      mk('circle', { cx: 44, cy: 44, r: 3.4, fill: c, opacity: 0.6 }, p);
-    } else if (kind === 'snow') {
-      for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; mk('line', { x1: 18 - Math.cos(a) * 8, y1: 18 - Math.sin(a) * 8, x2: 18 + Math.cos(a) * 8, y2: 18 + Math.sin(a) * 8, stroke: c, 'stroke-width': 2.6, 'stroke-linecap': 'round' }, p); }
-      mk('circle', { cx: 44, cy: 44, r: 3, fill: c, opacity: 0.7 }, p);
-    } else if (kind === 'star') {
-      mk('path', { d: 'M18 8 Q20 16 28 18 Q20 20 18 28 Q16 20 8 18 Q16 16 18 8Z', fill: c }, p);
-      mk('circle', { cx: 44, cy: 42, r: 3, fill: c, opacity: 0.7 }, p);
-    } else if (kind === 'drop') {
-      mk('path', { d: 'M18 8 Q26 20 18 26 Q10 20 18 8Z', fill: c, opacity: 0.85 }, p);
-      mk('path', { d: 'M44 34 Q50 43 44 48 Q38 43 44 34Z', fill: c, opacity: 0.6 }, p);
-    } else if (kind === 'wave') {
-      mk('path', { d: 'M0 20 Q14 10 28 20 T56 20', fill: 'none', stroke: c, 'stroke-width': 3, 'stroke-linecap': 'round' }, p);
-      mk('path', { d: 'M0 46 Q14 36 28 46 T56 46', fill: 'none', stroke: c, 'stroke-width': 3, opacity: 0.6, 'stroke-linecap': 'round' }, p);
-    } else {
-      mk('circle', { cx: 16, cy: 16, r: 5.5, fill: c, opacity: 0.85 }, p);
-      mk('circle', { cx: 44, cy: 42, r: 4, fill: c, opacity: 0.55 }, p);
-    }
-  }
-  function bigNumber(svg, x, y, str, size, fill, stroke, anchor) {
-    text(svg, x, y, str, { 'font-family': HAND, 'font-weight': 800, 'font-size': size, 'text-anchor': anchor || 'end', fill, stroke, 'stroke-width': 6.5, 'stroke-linejoin': 'round', 'letter-spacing': -4 });
-  }
-
-  /* ---- month illustrations (drawn in the left ~55% of the top half) ---- */
-  /* animated group: CSS animation runs only while the page is the one being looked at (.live) */
   function ag(parent, cls, ox, oy, phase) {
     const g = mk('g', { class: 'an ' + cls }, parent);
     g.style.transformOrigin = `${ox.toFixed(0)}px ${oy.toFixed(0)}px`;
     if (phase) g.style.animationDelay = (-phase).toFixed(2) + 's';
     return g;
   }
+  function mix(a, b, t) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const c = [16, 8, 0].map((s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t));
+    return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+  }
+  function addRadGrad(defs, id, stops, cx, cy, r) {
+    const g = mk('radialGradient', { id, cx: cx || '50%', cy: cy || '50%', r: r || '50%' }, defs);
+    stops.forEach(([off, col, op]) => mk('stop', { offset: off, 'stop-color': col, 'stop-opacity': op == null ? 1 : op }, g));
+    return `url(#${id})`;
+  }
+  function addLinGrad(defs, id, stops, x1, y1, x2, y2) {
+    const g = mk('linearGradient', { id, x1: x1 || '0%', y1: y1 || '0%', x2: x2 || '100%', y2: y2 || '100%' }, defs);
+    stops.forEach(([off, col, op]) => mk('stop', { offset: off, 'stop-color': col, 'stop-opacity': op == null ? 1 : op }, g));
+    return `url(#${id})`;
+  }
+
+  /* delicate reusable botanical & celestial motifs */
+  function sparkle4(parent, x, y, r, fill, op) {
+    const k = r * 0.2;
+    return mk('path', {
+      d: `M${x} ${y - r} Q${x + k} ${y - k} ${x + r} ${y} Q${x + k} ${y + k} ${x} ${y + r} Q${x - k} ${y + k} ${x - r} ${y} Q${x - k} ${y - k} ${x} ${y - r}Z`,
+      fill, opacity: op == null ? 0.85 : op
+    }, parent);
+  }
+  function petalFlower(parent, x, y, r, fill, center, op) {
+    const g = group(parent, `translate(${x} ${y})`);
+    for (let k = 0; k < 5; k++) {
+      const a = k * 72;
+      mk('ellipse', { cx: 0, cy: -r * 0.56, rx: r * 0.38, ry: r * 0.54, fill, opacity: op == null ? 0.88 : op, transform: `rotate(${a})` }, g);
+    }
+    mk('circle', { cx: 0, cy: 0, r: r * 0.24, fill: center || '#e8be66' }, g);
+    return g;
+  }
+  function leafOval(parent, x, y, len, ang, fill, stroke, op) {
+    const g = group(parent, `translate(${x} ${y}) rotate(${ang})`);
+    mk('path', { d: `M0 0 Q${len * 0.45} ${-len * 0.34} ${len} 0 Q${len * 0.45} ${len * 0.34} 0 0Z`, fill, opacity: op == null ? 0.88 : op }, g);
+    if (stroke !== false) mk('path', { d: `M4 0 Q${len * 0.48} ${-len * 0.04} ${len * 0.9} 0`, fill: 'none', stroke: stroke || 'rgba(70,54,40,0.3)', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, g);
+    return g;
+  }
+  function botanicalSprig(parent, x, y, ang, scale, leafCol, berryCol) {
+    const g = group(parent, `translate(${x} ${y}) rotate(${ang}) scale(${scale})`);
+    mk('path', { d: 'M0 0 Q45 -60 110 -150 Q150 -200 186 -256', fill: 'none', stroke: '#8c725a', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, g);
+    const leaves = [[36, -48, 54, -120], [58, -76, 56, -24], [86, -118, 58, -118], [108, -148, 52, -18], [136, -188, 50, -112], [156, -214, 44, -20], [182, -252, 42, -62]];
+    leaves.forEach(([lx, ly, len, a]) => leafOval(g, lx, ly, len, a, leafCol, 'rgba(76,60,44,0.22)', 0.82));
+    [[74, -92], [122, -166], [164, -226]].forEach(([bx, by]) => {
+      mk('circle', { cx: bx, cy: by, r: 6.5, fill: berryCol || GOLD }, g);
+      mk('circle', { cx: bx - 2, cy: by - 2, r: 2, fill: '#fff8ec', opacity: 0.7 }, g);
+    });
+    return g;
+  }
+  function softWash(svg, defs, id, cx, cy, rx, ry, col, op) {
+    const fill = addRadGrad(defs, id, [['0%', col, op || 0.42], ['62%', col, (op || 0.42) * 0.45], ['100%', col, 0]]);
+    return mk('ellipse', { cx, cy, rx, ry, fill }, svg);
+  }
+  function linenDefs(defs, idPrefix) {
+    const pat = mk('pattern', { id: idPrefix + '-weave', patternUnits: 'userSpaceOnUse', width: 12, height: 12 }, defs);
+    mk('path', { d: 'M0 3 H12 M0 9 H12', stroke: 'rgba(110,84,56,0.055)', 'stroke-width': 1 }, pat);
+    mk('path', { d: 'M3 0 V12 M9 0 V12', stroke: 'rgba(255,250,242,0.16)', 'stroke-width': 1 }, pat);
+    const goldG = addLinGrad(defs, idPrefix + '-gold', [['0%', '#c9a66b'], ['38%', '#ebd6a6'], ['68%', '#b58d4f'], ['100%', '#d7b97e']], '0%', '0%', '100%', '100%');
+    return { weave: `url(#${idPrefix}-weave)`, gold: goldG };
+  }
+
+  /* ---- 12 soft painterly monthly vignettes (left ~56% of top half) ---- */
   const MOTIF = {
-    snowman(P, svg, M) {
-      P.curve([[60, 792], [220, 774], [420, 790], [660, 770]], { strokeWidth: 3 });
-      const body = ag(svg, 'a-bob-s', 330, 780, 0);
-      P.circle(330, 628, 300, solid('#fffdf7'), body);
-      const head = ag(body, 'a-tilt', 330, 480, 0.4);
-      P.circle(330, 404, 206, solid('#fffdf7'), head);
-      P.path('M250 350 Q330 236 410 350 Z', solid('#d0625f'), head);
-      P.rect(240, 340, 180, 34, solid('#f2e3c6', { strokeWidth: 2.6 }), head);
-      const pom = ag(head, 'a-bob', 330, 262, 0.2);
-      P.circle(330, 262, 52, solid('#fffdf7', { strokeWidth: 2.4 }), pom);
-      P.circle(300, 404, 18, solid(INK, { strokeWidth: 1 }), head);
-      P.circle(362, 404, 18, solid(INK, { strokeWidth: 1 }), head);
-      P.poly([[330, 426], [330, 446], [404, 440]], solid('#e8955a', { strokeWidth: 2.2 }), head);
-      P.path('M246 488 Q330 524 414 488 L418 522 Q330 560 242 522 Z', solid(M.color, { strokeWidth: 2.6 }), body);
-      const tail = ag(body, 'a-sway', 384, 518, 0.7);
-      P.path('M366 520 L380 612 L414 604 L402 516 Z', solid(M.color, { strokeWidth: 2.6 }), tail);
-      [596, 662, 726].forEach((y) => P.circle(330, y, 20, solid(INK, { strokeWidth: 1 }), body));
-      const armL = ag(body, 'a-wave-arm', 190, 600, 0);
-      P.line(190, 600, 88, 512, { stroke: '#7a5a40', strokeWidth: 5 }, armL);
-      P.line(122, 542, 98, 490, { stroke: '#7a5a40', strokeWidth: 4 }, armL);
-      P.line(470, 596, 572, 506, { stroke: '#7a5a40', strokeWidth: 5 }, body);
-      P.line(540, 534, 582, 488, { stroke: '#7a5a40', strokeWidth: 4 }, body);
-      [[110, 150], [560, 180], [620, 380], [90, 380], [520, 640], [160, 280], [420, 130], [250, 560]].forEach(([x, y], i) => flake(P, x, y, 14 + (i % 3) * 5, M.color, ag(svg, 'a-fall', x, y, i * 0.9)));
+    snowman(svg, defs, M) {
+      softWash(svg, defs, 'm1w1', 340, 440, 290, 270, M.color, 0.24);
+      softWash(svg, defs, 'm1w2', 200, 260, 170, 140, '#e8be66', 0.14);
+      // snow hill
+      mk('path', { d: 'M40 780 Q220 710 420 752 T720 760 L720 840 L40 840 Z', fill: '#f3f6fa', opacity: 0.9 }, svg);
+      mk('path', { d: 'M60 778 Q220 714 420 752 T690 756', fill: 'none', stroke: M.color, 'stroke-width': 1.8, opacity: 0.45, 'stroke-linecap': 'round' }, svg);
+      // distant soft pines
+      [[130, 745, 0.72], [555, 748, 0.85], [612, 756, 0.62]].forEach(([x, y, s]) => {
+        const g = group(svg, `translate(${x} ${y}) scale(${s})`);
+        mk('path', { d: 'M0 -170 L-46 -68 L-24 -68 L-58 0 L58 0 L24 -68 L46 -68 Z', fill: mix(M.color, '#7a9e8c', 0.45), opacity: 0.42 }, g);
+      });
+      // delicate winter snowman
+      const body = ag(svg, 'a-bob-s', 340, 750, 0);
+      mk('ellipse', { cx: 340, cy: 762, rx: 118, ry: 22, fill: 'rgba(90,112,136,0.16)' }, body);
+      mk('circle', { cx: 340, cy: 626, r: 126, fill: '#fffdf9', stroke: '#9db1c4', 'stroke-width': 2 }, body);
+      const head = ag(body, 'a-tilt', 340, 488, 0.4);
+      mk('circle', { cx: 340, cy: 422, r: 86, fill: '#fffdf9', stroke: '#9db1c4', 'stroke-width': 2 }, head);
+      // cozy knitted beanie
+      mk('path', { d: 'M268 386 Q340 282 412 386 Z', fill: '#c86c64', opacity: 0.92 }, head);
+      mk('rect', { x: 260, y: 374, width: 160, height: 28, rx: 14, fill: '#f4e6cf', stroke: '#bfa98a', 'stroke-width': 1.6 }, head);
+      mk('circle', { cx: 340, cy: 312, r: 21, fill: '#fbf4e7', stroke: '#bfa98a', 'stroke-width': 1.5 }, ag(head, 'a-bob', 340, 312, 0.2));
+      // face
+      mk('circle', { cx: 314, cy: 422, r: 6.5, fill: INK }, head);
+      mk('circle', { cx: 366, cy: 422, r: 6.5, fill: INK }, head);
+      mk('ellipse', { cx: 294, cy: 438, rx: 12, ry: 7, fill: '#e8a8a8', opacity: 0.55 }, head);
+      mk('ellipse', { cx: 386, cy: 438, rx: 12, ry: 7, fill: '#e8a8a8', opacity: 0.55 }, head);
+      mk('path', { d: 'M340 434 L388 442 L340 450 Z', fill: '#e08e5a' }, head);
+      // scarf
+      mk('path', { d: 'M268 494 Q340 526 412 494 L416 524 Q340 554 264 524 Z', fill: M.color, opacity: 0.92 }, body);
+      const tail = ag(body, 'a-sway', 386, 520, 0.5);
+      mk('path', { d: 'M370 520 L382 606 L414 598 L402 516 Z', fill: M.color, opacity: 0.9 }, tail);
+      mk('line', { x1: 386, y1: 604, x2: 388, y2: 620, stroke: M.color, 'stroke-width': 3 }, tail);
+      mk('line', { x1: 398, y1: 601, x2: 400, y2: 617, stroke: M.color, 'stroke-width': 3 }, tail);
+      // buttons & twig arms
+      [584, 636, 688].forEach((y) => mk('circle', { cx: 340, cy: y, r: 6, fill: '#6c5a4b', opacity: 0.78 }, body));
+      const armL = ag(body, 'a-wave-arm', 222, 594, 0);
+      mk('path', { d: 'M222 594 L138 524 M168 548 L148 504', fill: 'none', stroke: '#8c6d52', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, armL);
+      mk('path', { d: 'M458 594 L536 528 M508 552 L532 508', fill: 'none', stroke: '#8c6d52', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, body);
+      // soft snowflakes
+      [[112, 160, 14], [540, 175, 16], [625, 360, 12], [105, 390, 11], [492, 270, 10], [218, 225, 13], [430, 132, 15]].forEach(([x, y, r], i) => {
+        const g = ag(svg, 'a-fall', x, y, i * 0.95);
+        for (let k = 0; k < 3; k++) {
+          const a = k * Math.PI / 3;
+          mk('line', { x1: x - Math.cos(a) * r, y1: y - Math.sin(a) * r, x2: x + Math.cos(a) * r, y2: y + Math.sin(a) * r, stroke: M.color, 'stroke-width': 2.2, opacity: 0.7, 'stroke-linecap': 'round' }, g);
+        }
+      });
     },
-    lantern(P, svg, M) {
-      P.curve([[30, 120], [200, 152], [360, 160], [520, 150], [690, 112]], { strokeWidth: 3 });
-      const one = (x, y, w, h, top, ph) => {
+    lantern(svg, defs, M) {
+      softWash(svg, defs, 'm2w1', 260, 410, 260, 250, '#f3b76e', 0.34);
+      softWash(svg, defs, 'm2w2', 500, 350, 200, 190, M.color, 0.22);
+      mk('path', { d: 'M30 130 Q360 176 700 116', fill: 'none', stroke: '#8c6e54', 'stroke-width': 2.5, opacity: 0.7 }, svg);
+      const drawLantern = (x, y, rx, ry, top, ph) => {
         const g = ag(svg, 'a-swing', x, top, ph);
-        P.line(x, top, x, y - h / 2 - 22, { strokeWidth: 2.6 }, g);
-        P.rect(x - w * 0.23, y - h / 2 - 24, w * 0.46, 28, solid('#e6b64e', { strokeWidth: 2.6 }), g);
-        P.ellipse(x, y, w, h, solid('#d65c56'), g);
-        const glow = ag(g, 'a-glow', x, y, ph);
-        mk('ellipse', { cx: x, cy: y, rx: w * 0.3, ry: h * 0.32, fill: '#ffd27a', opacity: 0.55 }, glow);
-        P.ellipse(x, y, w * 0.5, h * 0.98, { strokeWidth: 2.2 }, g);
-        P.line(x, y - h / 2 + 4, x, y + h / 2 - 4, { strokeWidth: 2.2 }, g);
-        P.rect(x - w * 0.23, y + h / 2 - 4, w * 0.46, 28, solid('#e6b64e', { strokeWidth: 2.6 }), g);
-        P.circle(x, y + h / 2 + 40, 22, solid('#e6b64e', { strokeWidth: 2 }), g);
-        const t = ag(g, 'a-sway', x, y + h / 2 + 46, ph + 0.5);
-        for (let i = -2; i <= 2; i++) P.line(x + i * 6, y + h / 2 + 50, x + i * 10, y + h / 2 + 128, { stroke: '#c94f49', strokeWidth: 2.6, roughness: 0.7 }, t);
+        mk('line', { x1: x, y1: top, x2: x, y2: y - ry - 14, stroke: '#9b7748', 'stroke-width': 2.2 }, g);
+        const halo = ag(g, 'a-glow', x, y, ph);
+        mk('ellipse', { cx: x, cy: y, rx: rx * 1.4, ry: ry * 1.35, fill: addRadGrad(defs, 'm2gl' + x, [['0%', '#ffd784', 0.55], ['60%', '#f09a68', 0.16], ['100%', '#f09a68', 0]]) }, halo);
+        const fill = addRadGrad(defs, 'm2f' + x, [['0%', '#f4a374', 0.96], ['48%', '#d46658', 0.95], ['100%', '#aa423b', 0.96]], '42%', '38%', '68%');
+        mk('ellipse', { cx: x, cy: y, rx, ry, fill }, g);
+        mk('ellipse', { cx: x, cy: y, rx: rx * 0.56, ry: ry * 0.98, fill: 'none', stroke: 'rgba(255,226,168,0.42)', 'stroke-width': 1.8 }, g);
+        mk('line', { x1: x, y1: y - ry, x2: x, y2: y + ry, stroke: 'rgba(255,226,168,0.42)', 'stroke-width': 1.6 }, g);
+        mk('rect', { x: x - rx * 0.36, y: y - ry - 14, width: rx * 0.72, height: 20, rx: 5, fill: '#d6ae60' }, g);
+        mk('rect', { x: x - rx * 0.36, y: y + ry - 6, width: rx * 0.72, height: 20, rx: 5, fill: '#d6ae60' }, g);
+        mk('circle', { cx: x, cy: y + ry + 26, r: 9, fill: '#d6ae60' }, g);
+        const t = ag(g, 'a-sway', x, y + ry + 30, ph + 0.5);
+        for (let i = -2; i <= 2; i++) mk('line', { x1: x + i * 4.5, y1: y + ry + 32, x2: x + i * 7.5, y2: y + ry + 108, stroke: '#c75a50', 'stroke-width': 2.2, opacity: 0.85, 'stroke-linecap': 'round' }, t);
       };
-      one(230, 420, 250, 220, 148, 0);
-      one(500, 360, 186, 166, 152, 1.3);
-      [[110, 640], [400, 690], [610, 610], [560, 790]].forEach(([x, y], i) => flower5(P, x, y, 26 + (i % 2) * 6, '#f4b8b4', '#f2c35c', ag(svg, 'a-twinkle', x, y, i * 0.6)));
+      drawLantern(240, 412, 114, 98, 152, 0);
+      drawLantern(506, 354, 84, 74, 150, 1.3);
+      // delicate plum blossoms
+      mk('path', { d: 'M40 790 Q240 700 480 730 Q590 740 670 680', fill: 'none', stroke: '#7d624d', 'stroke-width': 3.5, 'stroke-linecap': 'round', opacity: 0.7 }, svg);
+      [[156, 740, 26], [340, 718, 22], [536, 728, 28], [625, 695, 20]].forEach(([x, y, r], i) => petalFlower(ag(svg, 'a-bloom', x, y, i * 0.5), x, y, r, '#efaba6', '#f2cf78', 0.9));
+      [[120, 270, 14], [388, 240, 12], [620, 460, 15], [375, 590, 11]].forEach(([x, y, r], i) => sparkle4(ag(svg, 'a-twinkle', x, y, i * 0.6), x, y, r, '#e2b55a', 0.85));
     },
-    blossom(P, svg, M) {
-      const tree = ag(svg, 'a-breeze', 50, 780, 0);
-      P.curve([[50, 780], [170, 650], [300, 560], [440, 420], [640, 290]], { stroke: '#7a5a40', strokeWidth: 10, roughness: 1.3 }, tree);
-      P.curve([[300, 560], [262, 440], [286, 320]], { stroke: '#7a5a40', strokeWidth: 6 }, tree);
-      P.curve([[440, 420], [530, 470], [620, 452]], { stroke: '#7a5a40', strokeWidth: 6 }, tree);
-      P.curve([[170, 650], [110, 560], [130, 470]], { stroke: '#7a5a40', strokeWidth: 5 }, tree);
-      [[640, 288, 78], [440, 416, 64], [286, 318, 70], [530, 470, 52], [130, 468, 58], [350, 520, 46], [210, 640, 50]].forEach(([x, y, r], i) => flower5(P, x, y, r, '#f4bccb', '#f2c35c', ag(tree, 'a-bloom', x, y, i * 0.5)));
-      [[600, 370], [380, 610], [230, 470]].forEach(([x, y]) => P.ellipse(x, y, 26, 38, solid('#e99ab0', { strokeWidth: 2 }), tree));
+    blossom(svg, defs, M) {
+      softWash(svg, defs, 'm3w1', 370, 430, 310, 270, '#f3b7c8', 0.34);
+      softWash(svg, defs, 'm3w2', 520, 290, 190, 170, '#fce0c4', 0.28);
+      const tree = ag(svg, 'a-breeze', 45, 790, 0);
+      mk('path', { d: 'M45 790 Q180 650 320 555 Q460 440 645 305', fill: 'none', stroke: '#7b604e', 'stroke-width': 9, 'stroke-linecap': 'round', opacity: 0.82 }, tree);
+      mk('path', { d: 'M290 572 Q256 445 292 318', fill: 'none', stroke: '#7b604e', 'stroke-width': 5.5, 'stroke-linecap': 'round', opacity: 0.8 }, tree);
+      mk('path', { d: 'M442 454 Q535 488 632 456', fill: 'none', stroke: '#7b604e', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0.78 }, tree);
+      mk('path', { d: 'M174 668 Q112 568 134 470', fill: 'none', stroke: '#7b604e', 'stroke-width': 4.5, 'stroke-linecap': 'round', opacity: 0.75 }, tree);
+      [[640, 302, 54], [452, 434, 48], [292, 318, 52], [538, 472, 38], [136, 472, 42], [358, 522, 36], [220, 628, 38], [568, 358, 34]].forEach(([x, y, r], i) => {
+        const fl = ag(tree, 'a-bloom', x, y, i * 0.45);
+        petalFlower(fl, x, y, r, i % 2 ? '#f7c5d3' : '#f2b2c4', '#f2cf7a', 0.92);
+      });
       const r = U.rng(31);
-      for (let i = 0; i < 11; i++) {
-        const x = 70 + r() * 600, y = 120 + r() * 560;
+      for (let i = 0; i < 12; i++) {
+        const x = 70 + r() * 580, y = 120 + r() * 560;
         const a = ag(svg, 'a-petal', x, y, i * 0.8);
-        const g = group(a, `translate(${x} ${y}) rotate(${r() * 180})`);
-        P.ellipse(0, 0, 30, 18, solid('#f7c9d4', { strokeWidth: 1.8 }), g);
+        mk('ellipse', { cx: 0, cy: 0, rx: 13, ry: 7.5, fill: i % 2 ? '#f6bfd0' : '#fbd8e2', opacity: 0.82, transform: `translate(${x} ${y}) rotate(${r() * 180})` }, a);
       }
     },
-    umbrella(P, svg, M) {
-      cloud(P, 190, 200, 0.95, ag(svg, 'a-drift', 190, 200, 0));
-      cloud(P, 520, 150, 0.7, ag(svg, 'a-drift', 520, 150, 3));
-      const cx = 350, cy = 520, R = 240;
-      const u = ag(svg, 'a-rock', cx, cy + 250, 0);
-      let d = `M${cx - R} ${cy} Q${cx - R} ${cy - R * 1.06} ${cx} ${cy - R} Q${cx + R} ${cy - R * 1.06} ${cx + R} ${cy}`;
+    umbrella(svg, defs, M) {
+      softWash(svg, defs, 'm4w1', 350, 450, 290, 260, M.color, 0.22);
+      const drawCloud = (x, y, s, ph) => {
+        const g = ag(svg, 'a-drift', x, y, ph);
+        mk('path', { d: `M${x - 105 * s} ${y + 30 * s} Q${x - 138 * s} ${y - 10 * s} ${x - 76 * s} ${y - 20 * s} Q${x - 54 * s} ${y - 76 * s} ${x} ${y - 54 * s} Q${x + 56 * s} ${y - 88 * s} ${x + 92 * s} ${y - 26 * s} Q${x + 144 * s} ${y - 16 * s} ${x + 114 * s} ${y + 30 * s} Z`, fill: '#fffdf9', opacity: 0.92 }, g);
+      };
+      drawCloud(200, 196, 0.95, 0);
+      drawCloud(520, 152, 0.72, 3.2);
+      const cx = 352, cy = 516, R = 224;
+      const u = ag(svg, 'a-rock', cx, cy + 230, 0);
+      mk('path', { d: `M${cx} ${cy - R - 22} L${cx} ${cy + 228} Q${cx} ${cy + 266} ${cx - 32} ${cy + 266} Q${cx - 60} ${cy + 266} ${cx - 60} ${cy + 238}`, fill: 'none', stroke: '#8b6d52', 'stroke-width': 6, 'stroke-linecap': 'round' }, u);
+      const uGrad = addLinGrad(defs, 'm4u', [['0%', '#82b7b0'], ['55%', M.color], ['100%', '#4d7f79']], '0%', '0%', '100%', '100%');
+      let d = `M${cx - R} ${cy} Q${cx - R} ${cy - R * 1.04} ${cx} ${cy - R} Q${cx + R} ${cy - R * 1.04} ${cx + R} ${cy}`;
       const n = 4, step = (2 * R) / n;
-      for (let i = 0; i < n; i++) { const x0 = cx + R - i * step; d += ` Q${x0 - step / 2} ${cy - 46} ${x0 - step} ${cy}`; }
-      P.path(d + 'Z', solid(M.color), u);
-      for (let i = 1; i < n; i++) P.curve([[cx, cy - R + 4], [cx - R + i * step + (i - 2) * 14, cy - R * 0.5], [cx - R + i * step, cy - 4]], { strokeWidth: 2.2 }, u);
-      P.line(cx, cy - R, cx, cy - R - 30, { strokeWidth: 5 }, u);
-      P.line(cx, cy - 4, cx, cy + 250, { strokeWidth: 6, stroke: '#7a5a40' }, u);
-      P.arc(cx - 32, cy + 250, 64, 64, 0, Math.PI, false, { strokeWidth: 6, stroke: '#7a5a40' }, u);
+      for (let i = 0; i < n; i++) { const x0 = cx + R - i * step; d += ` Q${x0 - step / 2} ${cy - 38} ${x0 - step} ${cy}`; }
+      mk('path', { d: d + 'Z', fill: uGrad, opacity: 0.94 }, u);
+      for (let i = 1; i < n; i++) mk('path', { d: `M${cx} ${cy - R + 4} Q${cx - R + i * step + (i - 2) * 14} ${cy - R * 0.5} ${cx - R + i * step} ${cy - 6}`, fill: 'none', stroke: 'rgba(255,253,247,0.5)', 'stroke-width': 2 }, u);
       const r = U.rng(44);
-      for (let i = 0, k = 0; i < 40 && k < 24; i++) {
-        const x = 50 + r() * 620, y = 270 + r() * 520;
-        if (Math.abs(x - cx) < R + 10 && y < cy + 10 && y > cy - R - 20) continue;
+      for (let i = 0, k = 0; i < 42 && k < 22; i++) {
+        const x = 60 + r() * 600, y = 260 + r() * 510;
+        if (Math.abs(x - cx) < R + 12 && y < cy + 12 && y > cy - R - 18) continue;
         k++;
-        P.line(x, y, x - 10, y + 30, { stroke: '#7fa9c9', strokeWidth: 3, roughness: 0.5 }, ag(svg, 'a-rain', x, y, r() * 1.2));
+        mk('line', { x1: x, y1: y, x2: x - 9, y2: y + 28, stroke: '#86b2c7', 'stroke-width': 2.2, opacity: 0.68, 'stroke-linecap': 'round' }, ag(svg, 'a-rain', x, y, r() * 1.2));
       }
-      const pd = ag(svg, 'a-ripple', 350, 830, 0);
-      P.ellipse(350, 830, 360, 40, { strokeWidth: 2.4, stroke: '#7fa9c9' }, pd);
+      const pd = ag(svg, 'a-ripple', 352, 816, 0);
+      mk('ellipse', { cx: 352, cy: 816, rx: 175, ry: 22, fill: 'none', stroke: M.color, 'stroke-width': 1.8, opacity: 0.45 }, pd);
+      mk('ellipse', { cx: 352, cy: 816, rx: 112, ry: 13, fill: 'none', stroke: M.color, 'stroke-width': 1.4, opacity: 0.35 }, pd);
     },
-    bouquet(P, svg, M) {
-      const all = ag(svg, 'a-breeze', 350, 860, 0);
-      [[350, 700, 250, 430], [350, 700, 440, 410], [350, 700, 350, 300], [350, 700, 180, 330], [350, 700, 520, 300]].forEach(([x1, y1, x2, y2]) => P.line(x1, y1, x2, y2, { stroke: '#6f9a5d', strokeWidth: 4 }, all));
-      leafShape(P, ag(all, 'a-sway', 300, 560, 0.3), 300, 560, 120, -150, '#8fbb7a');
-      leafShape(P, ag(all, 'a-sway', 400, 560, 1.1), 400, 560, 120, -30, '#8fbb7a');
-      leafShape(P, all, 330, 470, 100, -110, '#9cc788');
+    bouquet(svg, defs, M) {
+      softWash(svg, defs, 'm5w1', 350, 440, 290, 270, '#f0b6c4', 0.32);
+      softWash(svg, defs, 'm5w2', 350, 620, 200, 170, '#ecd3a4', 0.28);
+      const all = ag(svg, 'a-breeze', 350, 840, 0);
+      // eucalyptus & stems
+      [[350, 720, 255, 425], [350, 720, 440, 405], [350, 720, 352, 295], [350, 720, 185, 335], [350, 720, 520, 305]].forEach(([x1, y1, x2, y2]) => mk('line', { x1, y1, x2, y2, stroke: '#7b9c71', 'stroke-width': 3.2, 'stroke-linecap': 'round' }, all));
+      leafOval(ag(all, 'a-sway', 288, 540, 0.3), 288, 540, 118, -148, '#8eb282', 'rgba(70,92,62,0.3)', 0.85);
+      leafOval(ag(all, 'a-sway', 412, 540, 1.1), 412, 540, 118, -32, '#8eb282', 'rgba(70,92,62,0.3)', 0.85);
+      leafOval(all, 240, 470, 92, -162, '#a3c296', false, 0.78);
+      leafOval(all, 466, 468, 92, -18, '#a3c296', false, 0.78);
+      // layered watercolor peonies
       const peony = (x, y, r, col, ph) => {
         const g = ag(all, 'a-bloom', x, y, ph);
-        P.circle(x, y, r * 2, solid(col), g);
-        P.circle(x + r * 0.06, y - r * 0.04, r * 1.32, solid(mix(col, '#ffffff', 0.35), { strokeWidth: 2.2 }), g);
-        P.arc(x, y + r * 0.1, r * 1.3, r * 0.8, Math.PI * 0.1, Math.PI * 0.9, false, { strokeWidth: 2 }, g);
-        P.circle(x, y - r * 0.05, r * 0.56, solid(mix(col, '#ffffff', 0.55), { strokeWidth: 2 }), g);
+        for (let k = 0; k < 7; k++) {
+          const a = (k * 360 / 7) * Math.PI / 180;
+          mk('circle', { cx: x + Math.cos(a) * r * 0.34, cy: y + Math.sin(a) * r * 0.34, r: r * 0.62, fill: col, opacity: 0.72 }, g);
+        }
+        mk('circle', { cx: x, cy: y, r: r * 0.64, fill: mix(col, '#ffffff', 0.34), opacity: 0.86 }, g);
+        mk('circle', { cx: x, cy: y, r: r * 0.34, fill: mix(col, '#ffffff', 0.62), opacity: 0.9 }, g);
+        mk('circle', { cx: x, cy: y, r: r * 0.14, fill: '#f0cb72' }, g);
       };
-      peony(250, 430, 78, M.color, 0);
-      peony(445, 410, 88, '#e9a0b4', 0.9);
-      peony(350, 300, 82, '#f0b49b', 1.7);
-      flower5(P, 180, 330, 50, '#fffaf0', '#f2c35c', ag(all, 'a-twinkle', 180, 330, 0.4));
-      flower5(P, 525, 296, 46, '#fffaf0', '#f2c35c', ag(all, 'a-twinkle', 525, 296, 1.4));
-      P.poly([[218, 520], [482, 520], [380, 860], [320, 860]], solid('#ecd5a8'), all);
-      P.poly([[218, 520], [482, 520], [350, 640]], { fill: 'rgba(160,120,60,0.35)', fillStyle: 'hachure', hachureGap: 12, strokeWidth: 2.4 }, all);
-      const bow = ag(all, 'a-sway', 350, 648, 0.6);
-      P.ellipse(306, 648, 84, 46, solid('#d65c56', { strokeWidth: 2.4 }), bow);
-      P.ellipse(394, 648, 84, 46, solid('#d65c56', { strokeWidth: 2.4 }), bow);
-      P.circle(350, 648, 30, solid('#c94f49', { strokeWidth: 2.2 }), bow);
-      P.line(340, 662, 304, 740, { stroke: '#c94f49', strokeWidth: 5 }, bow);
-      P.line(360, 662, 392, 744, { stroke: '#c94f49', strokeWidth: 5 }, bow);
+      peony(252, 428, 72, M.color, 0);
+      peony(446, 412, 78, '#e39eb1', 0.9);
+      peony(352, 302, 74, '#eba992', 1.7);
+      petalFlower(ag(all, 'a-twinkle', 186, 336, 0.4), 186, 336, 34, '#fffaf2', '#ecc56c', 0.94);
+      petalFlower(ag(all, 'a-twinkle', 522, 304, 1.4), 522, 304, 30, '#fffaf2', '#ecc56c', 0.94);
+      // kraft linen wrapping paper
+      mk('polygon', { points: '220,518 480,518 386,842 314,842', fill: '#e8d5b5', opacity: 0.96 }, all);
+      mk('polygon', { points: '220,518 480,518 350,636', fill: '#dcc39b', opacity: 0.85 }, all);
+      // silk ribbon bow
+      const bow = ag(all, 'a-sway', 350, 646, 0.6);
+      mk('ellipse', { cx: 312, cy: 646, rx: 38, ry: 18, fill: '#c86a66', opacity: 0.92, transform: 'rotate(-10 312 646)' }, bow);
+      mk('ellipse', { cx: 388, cy: 646, rx: 38, ry: 18, fill: '#c86a66', opacity: 0.92, transform: 'rotate(10 388 646)' }, bow);
+      mk('circle', { cx: 350, cy: 646, r: 12, fill: '#b55652' }, bow);
+      mk('path', { d: 'M344 656 Q326 704 308 738 M356 656 Q374 704 392 740', fill: 'none', stroke: '#c86a66', 'stroke-width': 6, 'stroke-linecap': 'round' }, bow);
     },
-    melon(P, svg, M) {
-      P.circle(170, 200, 150, solid('#f2c75c'));
-      const rays = ag(svg, 'a-spin', 170, 200, 0);
-      for (let k = 0; k < 9; k++) { const a = k * 40 * Math.PI / 180; P.line(170 + Math.cos(a) * 98, 200 + Math.sin(a) * 98, 170 + Math.cos(a) * 132, 200 + Math.sin(a) * 132, { strokeWidth: 3.2 }, rays); }
-      const sl = ag(svg, 'a-bob-s', 390, 600, 0);
-      P.arc(390, 470, 520, 520, 0, Math.PI, true, solid('#6faa63'), sl);
-      P.arc(390, 470, 466, 466, 0, Math.PI, true, solid('#f4f2da', { strokeWidth: 2.4 }), sl);
-      P.arc(390, 470, 432, 432, 0, Math.PI, true, solid('#e8737a', { strokeWidth: 2.4 }), sl);
+    melon(svg, defs, M) {
+      softWash(svg, defs, 'm6w1', 190, 210, 180, 180, '#f3ca6b', 0.36);
+      softWash(svg, defs, 'm6w2', 410, 560, 280, 240, M.color, 0.22);
+      // warm sunlit orb
+      mk('circle', { cx: 185, cy: 205, r: 64, fill: addRadGrad(defs, 'm6sun', [['0%', '#fae39c'], ['100%', '#ebb956']]) }, svg);
+      const rays = ag(svg, 'a-spin', 185, 205, 0);
+      for (let k = 0; k < 12; k++) {
+        const a = k * 30 * Math.PI / 180;
+        mk('line', { x1: 185 + Math.cos(a) * 82, y1: 205 + Math.sin(a) * 82, x2: 185 + Math.cos(a) * 106, y2: 205 + Math.sin(a) * 106, stroke: '#dfb256', 'stroke-width': 2.6, 'stroke-linecap': 'round', opacity: 0.72 }, rays);
+      }
+      // painterly watermelon slice
+      const sl = ag(svg, 'a-bob-s', 392, 580, 0);
+      mk('path', { d: 'M152 478 A240 240 0 0 0 632 478 Z', fill: '#6c9c64', opacity: 0.94 }, sl);
+      mk('path', { d: 'M176 478 A216 216 0 0 0 608 478 Z', fill: '#f5f2dc' }, sl);
+      mk('path', { d: 'M192 478 A200 200 0 0 0 592 478 Z', fill: addRadGrad(defs, 'm6mel', [['0%', '#f19296'], ['100%', '#d96972']]) }, sl);
       const r = U.rng(66);
       for (let i = 0; i < 11; i++) {
-        const a = 0.25 + r() * 2.6, rr = 60 + r() * 130;
-        const g = group(sl, `translate(${390 + Math.cos(a) * rr} ${470 + Math.sin(a) * rr}) rotate(${a * 57 + 90})`);
-        P.ellipse(0, 0, 14, 24, solid(INK, { strokeWidth: 1 }), g);
+        const a = 0.25 + r() * 2.6, rr = 58 + r() * 116;
+        mk('ellipse', { cx: 0, cy: 0, rx: 5, ry: 9, fill: '#4c3a32', opacity: 0.8, transform: `translate(${392 + Math.cos(a) * rr} ${478 + Math.sin(a) * rr}) rotate(${a * 57 + 90})` }, sl);
       }
-      const w = ag(svg, 'a-bob', 590, 680, 1);
-      P.poly([[520, 640], [660, 600], [610, 770]], solid('#e8737a', { strokeWidth: 2.6 }), w);
-      P.line(612, 772, 666, 598, { stroke: '#6faa63', strokeWidth: 10 }, w);
+      // mint leaves
+      leafOval(svg, 560, 412, 82, -32, '#78a86e', false, 0.85);
+      leafOval(svg, 584, 438, 66, 16, '#96be8a', false, 0.82);
+      [[120, 620, 14], [610, 290, 16], [520, 740, 12]].forEach(([x, y, sz], i) => sparkle4(ag(svg, 'a-twinkle', x, y, i * 0.7), x, y, sz, '#e5b95b', 0.82));
     },
-    boat(P, svg, M) {
-      P.circle(540, 190, 160, solid('#f2c75c'));
-      const b = ag(svg, 'a-rock', 320, 640, 0);
-      P.line(320, 566, 320, 260, { strokeWidth: 5 }, b);
-      P.poly([[328, 270], [328, 540], [480, 540]], solid('#fffdf7'), b);
-      P.poly([[312, 300], [312, 540], [200, 540]], solid(mix(M.color, '#ffffff', 0.55)), b);
-      P.poly([[320, 256], [320, 226], [370, 242]], solid('#d0625f', { strokeWidth: 2 }), ag(b, 'a-flag', 320, 241, 0));
-      P.poly([[170, 566], [480, 566], [440, 640], [210, 640]], solid('#c97c5d'), b);
+    boat(svg, defs, M) {
+      softWash(svg, defs, 'm7w1', 500, 240, 220, 200, '#f4c878', 0.36);
+      softWash(svg, defs, 'm7w2', 350, 620, 320, 190, M.color, 0.22);
+      mk('circle', { cx: 520, cy: 215, r: 74, fill: addRadGrad(defs, 'm7sun', [['0%', '#fde6a2'], ['100%', '#eab260']]) }, svg);
+      const b = ag(svg, 'a-rock', 324, 620, 0);
+      mk('line', { x1: 324, y1: 562, x2: 324, y2: 266, stroke: '#7b5e46', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, b);
+      mk('path', { d: 'M332 276 Q424 388 474 536 L332 536 Z', fill: '#fffdf8', stroke: 'rgba(120,100,80,0.18)', 'stroke-width': 1.5 }, b);
+      mk('path', { d: 'M316 306 Q246 410 208 536 L316 536 Z', fill: mix(M.color, '#ffffff', 0.56) }, b);
+      mk('polygon', { points: '324,264 324,238 368,251', fill: '#d26f64' }, ag(b, 'a-flag', 324, 251, 0));
+      mk('path', { d: 'M182 562 L472 562 Q450 628 424 634 L224 634 Q198 628 182 562 Z', fill: '#bf795c' }, b);
+      mk('line', { x1: 196, y1: 584, x2: 458, y2: 584, stroke: '#f7ead6', 'stroke-width': 3.5, opacity: 0.78 }, b);
+      // gentle layered sea waves
       for (let row = 0; row < 3; row++) {
-        const y = 680 + row * 62;
-        let d = `M10 ${y}`;
-        for (let x = 10; x < 720; x += 64) d += ` Q${x + 32} ${y - 30} ${x + 64} ${y}`;
-        P.path(d, { stroke: M.color, strokeWidth: 4, roughness: 0.8 }, ag(svg, 'a-wave', 350, y, row * 0.9));
+        const y = 668 + row * 56;
+        let d = `M20 ${y}`;
+        for (let x = 20; x < 700; x += 68) d += ` Q${x + 34} ${y - 22} ${x + 68} ${y}`;
+        mk('path', { d, fill: 'none', stroke: M.color, 'stroke-width': 3.2 - row * 0.5, opacity: 0.65 - row * 0.14, 'stroke-linecap': 'round' }, ag(svg, 'a-wave', 350, y, row * 0.9));
       }
-      [[150, 250], [220, 210], [430, 330]].forEach(([x, y], i) => P.path(`M${x - 26} ${y} Q${x - 12} ${y - 16} ${x} ${y} Q${x + 12} ${y - 16} ${x + 26} ${y}`, { strokeWidth: 3 }, ag(svg, 'a-fly', x, y, i * 1.3)));
+      [[156, 255], [228, 212], [412, 318]].forEach(([x, y], i) => mk('path', { d: `M${x - 22} ${y} Q${x - 10} ${y - 13} ${x} ${y} Q${x + 10} ${y - 13} ${x + 22} ${y}`, fill: 'none', stroke: '#6c5a4c', 'stroke-width': 2.4, opacity: 0.72, 'stroke-linecap': 'round' }, ag(svg, 'a-fly', x, y, i * 1.3)));
     },
-    icecream(P, svg, M) {
-      const c = ag(svg, 'a-bob-s', 350, 830, 0);
-      P.poly([[250, 486], [450, 486], [350, 830]], { fill: '#e2b878', fillStyle: 'cross-hatch', hachureGap: 18, fillWeight: 2, strokeWidth: 3 }, c);
-      P.circle(290, 440, 190, solid('#f4b6c4'), c);
-      P.circle(410, 440, 190, solid('#a9dcc4'), c);
-      P.circle(350, 330, 196, solid('#f7dc8a'), c);
-      const ch = ag(c, 'a-sway', 350, 220, 0.5);
-      P.circle(350, 196, 54, solid('#d65c56', { strokeWidth: 2.4 }), ch);
-      P.curve([[350, 172], [372, 128], [402, 112]], { strokeWidth: 3 }, ch);
-      const r = U.rng(12);
-      const cols = ['#d65c56', '#5f9ecb', '#6faa63', '#ffffff'];
-      for (let i = 0; i < 14; i++) {
-        const a = r() * Math.PI * 2, rr = r() * 70;
-        const x = 350 + Math.cos(a) * rr, y = 330 + Math.sin(a) * rr * 0.8;
-        const ang = r() * Math.PI;
-        P.line(x - Math.cos(ang) * 11, y - Math.sin(ang) * 11, x + Math.cos(ang) * 11, y + Math.sin(ang) * 11, { stroke: cols[i % 4], strokeWidth: 5, roughness: 0.3 }, c);
+    icecream(svg, defs, M) {
+      softWash(svg, defs, 'm8w1', 350, 440, 290, 270, '#f3c978', 0.32);
+      softWash(svg, defs, 'm8w2', 310, 380, 210, 190, '#f4b8c4', 0.24);
+      const c = ag(svg, 'a-bob-s', 350, 810, 0);
+      mk('polygon', { points: '258,488 442,488 350,806', fill: addLinGrad(defs, 'm8cn', [['0%', '#e8c488'], ['100%', '#cf9f5c']]) }, c);
+      for (let k = -3; k <= 3; k++) {
+        mk('line', { x1: 274 + k * 24, y1: 500, x2: 350 + k * 14, y2: 760, stroke: 'rgba(130,86,36,0.2)', 'stroke-width': 1.6 }, c);
       }
-      [[120, 220, 26], [580, 260, 22], [600, 600, 30], [120, 620, 20], [480, 130, 16]].forEach(([x, y, s], i) => star4(P, x, y, s, M.color, ag(svg, 'a-twinkle', x, y, i * 0.7)));
+      mk('circle', { cx: 294, cy: 444, r: 86, fill: '#f3b7c4' }, c);
+      mk('circle', { cx: 406, cy: 444, r: 86, fill: '#a9d5be' }, c);
+      mk('circle', { cx: 350, cy: 344, r: 92, fill: '#f6dc93' }, c);
+      mk('ellipse', { cx: 318, cy: 310, rx: 22, ry: 12, fill: '#fffdf7', opacity: 0.55, transform: 'rotate(-24 318 310)' }, c);
+      const ch = ag(c, 'a-sway', 350, 240, 0.5);
+      mk('path', { d: 'M350 220 Q374 166 406 150', fill: 'none', stroke: '#7a5c44', 'stroke-width': 3, 'stroke-linecap': 'round' }, ch);
+      mk('circle', { cx: 350, cy: 230, r: 26, fill: '#cf5e5a' }, ch);
+      mk('circle', { cx: 341, cy: 221, r: 6.5, fill: '#fff5f2', opacity: 0.65 }, ch);
+      [[128, 224, 22], [575, 256, 18], [592, 588, 24], [134, 608, 16], [486, 148, 14]].forEach(([x, y, s], i) => sparkle4(ag(svg, 'a-twinkle', x, y, i * 0.7), x, y, s, M.color, 0.85));
     },
-    leaves(P, svg, M) {
-      const cols = ['#d17f47', '#e2a647', '#c4583f', '#b98a4f', '#e8b85a'];
-      [[110, 200, 150, 30], [380, 150, 130, 70], [250, 380, 170, -20], [480, 380, 140, 120], [130, 560, 140, 60], [390, 600, 160, -60], [560, 720, 120, 20], [230, 760, 120, 150]].forEach(([x, y, l, a], i) => leafShape(P, ag(svg, i % 2 ? 'a-flutter' : 'a-flutter2', x, y, i * 0.7), x, y, l, a, cols[i % cols.length]));
-      const p = ag(svg, 'a-bob', 470, 520, 0.8);
-      const g = group(p, 'translate(470 520) rotate(-35)');
-      P.rect(0, -18, 230, 36, solid('#f2c75c'), g);
-      P.rect(230, -18, 32, 36, solid('#f4b6c4'), g);
-      P.poly([[0, -18], [-52, 0], [0, 18]], solid('#f0d9b5'), g);
-      P.poly([[-36, -6], [-52, 0], [-36, 6]], solid(INK, { strokeWidth: 1 }), g);
+    leaves(svg, defs, M) {
+      softWash(svg, defs, 'm9w1', 350, 450, 300, 270, '#df9e6c', 0.28);
+      softWash(svg, defs, 'm9w2', 220, 270, 180, 150, '#edc674', 0.24);
+      const cols = ['#c97b4c', '#dfa44d', '#be5e48', '#b8894f', '#e5b860'];
+      [[116, 204, 134, 28], [386, 154, 118, 68], [248, 384, 154, -22], [486, 378, 128, 118], [136, 560, 126, 56], [394, 594, 142, -56], [552, 712, 108, 18], [234, 746, 112, 146]].forEach(([x, y, l, a], i) => {
+        leafOval(ag(svg, i % 2 ? 'a-flutter' : 'a-flutter2', x, y, i * 0.7), x, y, l, a, cols[i % cols.length], 'rgba(84,48,24,0.28)', 0.86);
+      });
+      // delicate fountain pen / journal bookmark accent
+      const p = ag(svg, 'a-bob', 466, 518, 0.8);
+      const g = group(p, 'translate(466 518) rotate(-36)');
+      mk('rect', { x: 0, y: -14, width: 210, height: 28, rx: 4, fill: '#e8c166' }, g);
+      mk('rect', { x: 204, y: -14, width: 26, height: 28, rx: 4, fill: '#e6a3b0' }, g);
+      mk('rect', { x: 192, y: -14, width: 14, height: 28, fill: '#d6be88' }, g);
+      mk('polygon', { points: '0,-14 -44,0 0,14', fill: '#f1dcba' }, g);
+      mk('polygon', { points: '-30,-4.5 -44,0 -30,4.5', fill: INK }, g);
     },
-    moon(P, svg, M) {
-      const cx = 290, cy = 340, R = 190;
+    moon(svg, defs, M) {
+      softWash(svg, defs, 'm10w1', 300, 350, 260, 260, '#f3d17c', 0.42);
+      softWash(svg, defs, 'm10w2', 440, 670, 200, 150, '#df9d58', 0.2);
+      const cx = 304, cy = 342, R = 172;
       const halo = ag(svg, 'a-glow', cx, cy, 0);
-      mk('circle', { cx: cx - 40, cy, r: R * 1.15, fill: '#fbe9b5', opacity: 0.45 }, halo);
+      mk('circle', { cx, cy, r: R * 1.32, fill: addRadGrad(defs, 'm10h', [['0%', '#fae5a6', 0.55], ['65%', '#f2cf78', 0.16], ['100%', '#f2cf78', 0]]) }, halo);
       const mn = ag(svg, 'a-bob', cx, cy, 0.5);
-      P.path(`M${cx} ${cy - R} A${R} ${R} 0 1 0 ${cx} ${cy + R} A${R * 0.74} ${R} 0 1 1 ${cx} ${cy - R}Z`, solid('#f1cf6e'), mn);
-      [[520, 170, 30], [600, 330, 22], [460, 300, 16], [120, 140, 18], [560, 520, 20]].forEach(([x, y, s], i) => star4(P, x, y, s, M.color, ag(svg, 'a-twinkle', x, y, i * 0.55)));
-      const mx = 430, my = 690, mr = 120;
-      let d = '';
-      for (let k = 0; k <= 16; k++) {
-        const a = k / 16 * Math.PI * 2, a2 = (k + 0.5) / 16 * Math.PI * 2;
-        const x = mx + Math.cos(a) * mr, y = my + Math.sin(a) * mr;
-        d += (k === 0 ? `M${x} ${y}` : ` Q${mx + Math.cos(a2 - Math.PI / 8) * (mr + 18)} ${my + Math.sin(a2 - Math.PI / 8) * (mr + 18)} ${x} ${y}`);
-      }
-      P.path(d + 'Z', solid('#d9a35a'));
-      P.circle(mx, my, mr * 1.3, { strokeWidth: 2.4 });
-      P.path(`M${mx - 40} ${my} Q${mx} ${my - 50} ${mx + 40} ${my} Q${mx} ${my + 50} ${mx - 40} ${my}`, { strokeWidth: 2.4 });
+      mk('path', { d: `M${cx} ${cy - R} A${R} ${R} 0 1 0 ${cx} ${cy + R} A${R * 0.72} ${R} 0 1 1 ${cx} ${cy - R}Z`, fill: addLinGrad(defs, 'm10m', [['0%', '#fbe49c'], ['100%', '#dfb252']]) }, mn);
+      [[524, 174, 24], [598, 326, 18], [462, 294, 14], [126, 148, 16], [562, 514, 18]].forEach(([x, y, s], i) => sparkle4(ag(svg, 'a-twinkle', x, y, i * 0.55), x, y, s, M.color, 0.88));
+      // warm lantern-gold osmanthus sprig & clouds
+      mk('path', { d: 'M86 680 Q210 640 340 676 Q465 710 610 658', fill: 'none', stroke: 'rgba(184,139,58,0.35)', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, svg);
       const r = U.rng(9);
-      for (let i = 0; i < 14; i++) {
-        const x = 90 + r() * 240, y = 600 + r() * 220;
+      for (let i = 0; i < 16; i++) {
+        const x = 90 + r() * 480, y = 580 + r() * 220;
         const g = ag(svg, i % 3 ? 'a-twinkle' : 'a-fall', x, y, i * 0.4);
-        for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; mk('circle', { cx: x + Math.cos(a) * 7, cy: y + Math.sin(a) * 7, r: 6, fill: '#f0b440' }, g); }
+        for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; mk('circle', { cx: x + Math.cos(a) * 5.5, cy: y + Math.sin(a) * 5.5, r: 4.8, fill: '#eab246', opacity: 0.86 }, g); }
       }
     },
-    persimmon(P, svg, M) {
-      P.curve([[40, 120], [200, 150], [380, 140], [560, 170], [690, 150]], { stroke: '#7a5a40', strokeWidth: 9 });
-      const fruit = (x, y, d, col, ph) => {
-        const g = ag(svg, 'a-swing', x, 150, ph);
-        P.line(x, 150, x, y - d / 2, { stroke: '#7a5a40', strokeWidth: 3 }, g);
-        P.circle(x, y, d, solid(col), g);
-        P.poly([[x, y - d / 2 - 14], [x + 34, y - d / 2 + 6], [x + 6, y - d / 2 + 4], [x - 10, y - d / 2 + 26], [x - 8, y - d / 2 + 2], [x - 36, y - d / 2 + 4]], solid('#6f9a5d', { strokeWidth: 2.2 }), g);
-        P.arc(x - d * 0.18, y - d * 0.16, d * 0.36, d * 0.36, Math.PI * 1.1, Math.PI * 1.5, false, { stroke: '#fff5e8', strokeWidth: 5, roughness: 0.4 }, g);
+    persimmon(svg, defs, M) {
+      softWash(svg, defs, 'm11w1', 370, 440, 290, 260, '#e39660', 0.28);
+      mk('path', { d: 'M40 130 Q220 162 400 148 T685 154', fill: 'none', stroke: '#7b5f48', 'stroke-width': 7.5, 'stroke-linecap': 'round', opacity: 0.85 }, svg);
+      const fruit = (x, y, r, col, ph) => {
+        const g = ag(svg, 'a-swing', x, 152, ph);
+        mk('line', { x1: x, y1: 152, x2: x, y2: y - r + 4, stroke: '#7b5f48', 'stroke-width': 2.6 }, g);
+        mk('circle', { cx: x, cy: y, r, fill: addRadGrad(defs, 'm11p' + x, [['0%', mix(col, '#fff3dc', 0.35)], ['60%', col], ['100%', mix(col, '#7d3a1e', 0.22)]], '36%', '34%', '70%') }, g);
+        mk('ellipse', { cx: x - r * 0.32, cy: y - r * 0.3, rx: r * 0.16, ry: r * 0.09, fill: '#fff6ea', opacity: 0.55, transform: `rotate(-30 ${x - r * 0.32} ${y - r * 0.3})` }, g);
+        mk('path', { d: `M${x} ${y - r - 10} L${x + 28} ${y - r + 5} L${x + 6} ${y - r + 3} L${x - 6} ${y - r + 20} L${x - 6} ${y - r + 2} L${x - 28} ${y - r + 5} Z`, fill: '#6d8e5c' }, g);
       };
-      fruit(180, 400, 190, '#e38a4f', 0);
-      fruit(420, 470, 220, M.color, 1.1);
-      fruit(600, 360, 150, '#eba05a', 2);
-      leafShape(P, ag(svg, 'a-sway', 260, 160, 0.3), 260, 160, 120, 20, '#8fbb7a');
-      leafShape(P, ag(svg, 'a-sway', 520, 168, 1.2), 520, 168, 110, 150, '#8fbb7a');
-      const f = ag(svg, 'a-flutter', 200, 700, 0.6);
-      const g = group(f, 'translate(200 700) rotate(-18)');
-      P.poly([[0, -80], [22, -30], [72, -48], [50, 0], [86, 22], [30, 30], [36, 80], [0, 46], [-36, 80], [-30, 30], [-86, 22], [-50, 0], [-72, -48], [-22, -30]], solid('#d65c56'), g);
-      P.line(0, 46, 0, 120, { strokeWidth: 3 }, g);
+      fruit(188, 396, 86, '#dc8348', 0);
+      fruit(422, 466, 98, M.color, 1.1);
+      fruit(596, 362, 68, '#e39954', 2);
+      leafOval(ag(svg, 'a-sway', 260, 162, 0.3), 260, 162, 108, 22, '#8aa876', false, 0.85);
+      leafOval(ag(svg, 'a-sway', 524, 166, 1.2), 524, 166, 98, 150, '#8aa876', false, 0.85);
+      // warm ceramic teacup at bottom left
+      const cup = ag(svg, 'a-bob-s', 220, 760, 0.5);
+      mk('ellipse', { cx: 220, cy: 794, rx: 86, ry: 15, fill: 'rgba(90,60,36,0.14)' }, cup);
+      mk('path', { d: 'M152 686 L168 784 Q220 802 272 784 L288 686 Z', fill: '#f3e5cf', stroke: '#bfa484', 'stroke-width': 2 }, cup);
+      mk('ellipse', { cx: 220, cy: 686, rx: 68, ry: 14, fill: '#d6a468', opacity: 0.72 }, cup);
+      mk('path', { d: 'M284 704 Q324 704 316 738 Q310 762 278 756', fill: 'none', stroke: '#bfa484', 'stroke-width': 5, 'stroke-linecap': 'round' }, cup);
+      ['M198 666 Q188 640 202 612', 'M222 664 Q212 634 226 604', 'M244 666 Q236 642 248 618'].forEach((d, i) => mk('path', { d, fill: 'none', stroke: 'rgba(180,145,112,0.55)', 'stroke-width': 2.6, 'stroke-linecap': 'round', class: 'an a-float', style: `animation-delay:${-i * 0.9}s` }, svg));
     },
-    tree(P, svg, M) {
-      const t = ag(svg, 'a-breeze', 350, 776, 0);
-      P.poly([[350, 170], [226, 380], [474, 380]], solid(M.color), t);
-      P.poly([[350, 270], [190, 520], [510, 520]], solid(M.color), t);
-      P.poly([[350, 390], [150, 690], [550, 690]], solid(M.color), t);
-      P.rect(318, 690, 64, 86, solid('#8a6447'), t);
-      const st = [];
-      for (let k = 0; k < 10; k++) { const a = (k * 36 - 90) * Math.PI / 180, r = k % 2 ? 22 : 52; st.push([350 + Math.cos(a) * r, 156 + Math.sin(a) * r]); }
-      const sg = ag(t, 'a-twinkle', 350, 156, 0);
-      mk('circle', { cx: 350, cy: 156, r: 70, fill: '#ffe39a', opacity: 0.5 }, sg);
-      P.poly(st, solid('#f2c75c'), sg);
-      [[300, 350, '#d65c56'], [400, 330, '#f2c75c'], [260, 480, '#f2c75c'], [420, 470, '#d65c56'], [350, 560, '#fffdf7'], [230, 640, '#d65c56'], [470, 630, '#f2c75c'], [350, 440, '#d65c56']].forEach(([x, y, c], i) => P.circle(x, y, 34, solid(c, { strokeWidth: 2.2 }), ag(t, 'a-blink', x, y, i * 0.45)));
-      P.curve([[250, 400], [350, 430], [450, 398]], { stroke: '#fffdf7', strokeWidth: 5 }, t);
-      P.curve([[210, 560], [350, 600], [490, 556]], { stroke: '#fffdf7', strokeWidth: 5 }, t);
-      const gift = ag(svg, 'a-hop', 590, 810, 0.8);
-      P.rect(520, 700, 140, 110, solid('#e8a3b5'), gift);
-      P.rect(578, 700, 24, 110, solid('#d65c56', { strokeWidth: 2 }), gift);
-      P.ellipse(560, 690, 70, 40, solid('#d65c56', { strokeWidth: 2.2 }), gift);
-      P.ellipse(620, 690, 70, 40, solid('#d65c56', { strokeWidth: 2.2 }), gift);
-      [[100, 160], [600, 200], [620, 420], [90, 460], [110, 640], [470, 120]].forEach(([x, y], i) => flake(P, x, y, 14, mix(M.color, '#ffffff', 0.3), ag(svg, 'a-fall', x, y, i * 1.1)));
+    tree(svg, defs, M) {
+      softWash(svg, defs, 'm12w1', 350, 440, 290, 270, M.color, 0.24);
+      softWash(svg, defs, 'm12w2', 350, 210, 170, 170, '#f5d27a', 0.34);
+      const t = ag(svg, 'a-breeze', 350, 770, 0);
+      mk('rect', { x: 324, y: 678, width: 52, height: 88, rx: 6, fill: '#8a684e' }, t);
+      mk('path', { d: 'M350 382 L162 684 Q350 714 538 684 Z', fill: mix(M.color, '#2f4e3c', 0.14) }, t);
+      mk('path', { d: 'M350 274 L202 522 Q350 550 498 522 Z', fill: M.color }, t);
+      mk('path', { d: 'M350 176 L236 382 Q350 404 464 382 Z', fill: mix(M.color, '#92bfa6', 0.2) }, t);
+      // warm fairy light garlands
+      mk('path', { d: 'M252 406 Q350 444 448 402 M214 562 Q350 606 486 558', fill: 'none', stroke: 'rgba(255,244,214,0.72)', 'stroke-width': 2.4, 'stroke-dasharray': '5 7', 'stroke-linecap': 'round' }, t);
+      const sg = ag(t, 'a-twinkle', 350, 162, 0);
+      mk('circle', { cx: 350, cy: 162, r: 58, fill: addRadGrad(defs, 'm12st', [['0%', '#ffe79e', 0.72], ['100%', '#ffe79e', 0]]) }, sg);
+      sparkle4(sg, 350, 162, 34, '#efd078', 0.98);
+      [[302, 350, '#d06760'], [400, 332, '#f0cc72'], [266, 482, '#f0cc72'], [418, 470, '#d06760'], [350, 560, '#fff7e8'], [236, 636, '#d06760'], [462, 628, '#f0cc72'], [350, 440, '#d06760']].forEach(([x, y, c], i) => {
+        mk('circle', { cx: x, cy: y, r: 12, fill: c, opacity: 0.92 }, ag(t, 'a-blink', x, y, i * 0.45));
+      });
+      [[105, 166, 12], [590, 206, 15], [612, 424, 11], [96, 464, 13], [486, 128, 12]].forEach(([x, y, r], i) => sparkle4(ag(svg, 'a-fall', x, y, i * 1.1), x, y, r, '#e9c774', 0.72));
     }
   };
-
-  function sprinkle(P, M, seed, svg) {
-    const r = U.rng(seed);
-    const spots = [[730, 110], [1150, 470], [740, 720], [1110, 800], [900, 780], [690, 420]];
-    spots.forEach(([x, y], i) => {
-      const jx = x + (r() - 0.5) * 40, jy = y + (r() - 0.5) * 40;
-      const g = ag(svg, i % 3 === 0 ? 'a-twinkle' : 'a-bob', jx, jy, i * 0.7);
-      if (i % 3 === 0) star4(P, jx, jy, 16 + r() * 10, M.color, g);
-      else P.circle(jx, jy, 12 + r() * 8, solid(mix(M.color, '#ffffff', 0.25), { stroke: 'none' }), g);
-    });
-  }
 
   function monthTop(m) {
     const M = MONTHS[m - 1];
     const svg = newSvg();
-    const P = pen(svg, 1000 + m * 97);
-    patternDef(svg, 'pat-m' + m, M.pat, M.color, M.tint);
-    MOTIF[M.motif](P, svg, M);
-    bigNumber(ag(svg, 'a-float', 960, 300, 0), 1130, 410, U.pad(m), 330, `url(#pat-m${m})`, M.color);
-    text(ag(svg, 'a-float', 960, 560, 1.6), 1124, 610, M.en, { 'font-family': HAND, 'font-weight': 500, 'font-size': 152, 'text-anchor': 'end', fill: M.color });
-    P.curve([[760, 650], [860, 640], [960, 652], [1060, 638], [1120, 646]], { stroke: M.color, strokeWidth: 4, roughness: 0.9 });
-    sprinkle(P, M, 77 + m, svg);
+    const defs = mk('defs', {}, svg);
+    // subtle warm cream paper gradient
+    mk('rect', { width: W, height: H, fill: addLinGrad(defs, 'mtbg' + m, [['0%', '#fdfaf2'], ['100%', '#f8f0e2']], '0%', '0%', '100%', '100%') }, svg);
+    // delicate corner frame border
+    mk('rect', { x: 34, y: 34, width: W - 68, height: H - 68, rx: 14, fill: 'none', stroke: M.color, 'stroke-width': 1.2, opacity: 0.22 }, svg);
+    MOTIF[M.motif](svg, defs, M);
+
+    // editorial right-column typography
+    const rx = 1106;
+    // soft watercolor circle behind month numeral
+    softWash(svg, defs, 'mtn' + m, 960, 310, 175, 160, M.color, 0.16);
+    // season micro-pill
+    mk('rect', { x: 924, y: 102, width: 182, height: 42, rx: 21, fill: M.tint }, svg);
+    text(svg, 1015, 131, `2026 · ${M.season}`, { 'font-family': HAND, 'font-weight': 500, 'font-size': 22, 'text-anchor': 'middle', fill: M.color, 'letter-spacing': 1.5 });
+
+    // refined month number with subtle gradient
+    const numG = addLinGrad(defs, 'mnf' + m, [['0%', mix(M.color, '#ffffff', 0.12)], ['100%', mix(M.color, '#3f3024', 0.22)]], '0%', '0%', '0%', '100%');
+    text(ag(svg, 'a-float', 975, 315, 0), rx, 405, U.pad(m), { 'font-family': HAND, 'font-weight': 800, 'font-size': 286, 'text-anchor': 'end', fill: numG, 'letter-spacing': -8 });
+
+    // English month + Chinese month
+    text(svg, rx - 4, 512, M.full, { 'font-family': HAND, 'font-weight': 500, 'font-size': 78, 'text-anchor': 'end', fill: M.color, opacity: 0.9 });
+    mk('line', { x1: 786, y1: 556, x2: rx - 4, y2: 556, stroke: M.color, 'stroke-width': 1.6, opacity: 0.35 }, svg);
+    text(svg, rx - 4, 622, `${M.cn}  ·  ${M.poet}`, { 'font-family': CN, 'font-size': 38, 'text-anchor': 'end', fill: INK, opacity: 0.84 });
+
+    // gentle floating dust sparkles
+    [[748, 148, 12], [1124, 690, 14], [790, 742, 10]].forEach(([x, y, s], i) => sparkle4(ag(svg, 'a-twinkle', x, y, i * 0.8), x, y, s, M.color, 0.52));
     return svg;
   }
 
   function monthBottom(m, year) {
     const M = MONTHS[m - 1];
     const svg = newSvg();
-    const P = pen(svg, 5000 + m * 131);
+    const defs = mk('defs', {}, svg);
+    mk('rect', { width: W, height: H, fill: addLinGrad(defs, 'mbbg' + m, [['0%', '#fcf9f1'], ['100%', '#f8f2e6']], '0%', '0%', '0%', '100%') }, svg);
     const first = U.firstWeekdayMon(year, m), days = U.daysInMonth(year, m);
     const rows = Math.ceil((first + days) / 7);
     const { x0, x1, y0, y1 } = GRID;
     const cw = (x1 - x0) / 7, ch = (y1 - y0) / rows;
-    ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach((w, i) => text(svg, x0 + cw * i + cw / 2, 92, w, { 'font-family': HAND, 'font-weight': 500, 'font-size': 38, 'text-anchor': 'middle', fill: i >= 5 ? M.color : SOFT }));
-    const lo = { strokeWidth: 2.6, roughness: 0.8, bowing: 0.5, disableMultiStroke: true };
-    for (let r = 0; r <= rows; r++) P.line(x0 - 6, y0 + ch * r + (r % 2 ? 2 : -1), x1 + 6, y0 + ch * r + (r % 2 ? -1 : 2), lo);
-    for (let c = 0; c <= 7; c++) P.line(x0 + cw * c + (c % 2 ? 2 : -1), y0 - 6, x0 + cw * c + (c % 2 ? -2 : 1), y1 + 6, lo);
-    // a doodle in a couple of the empty cells before the 1st and after the last day
+
+    // subtle weekend tint columns (Sat & Sun)
+    mk('rect', { x: x0 + cw * 5, y: y0, width: cw * 2, height: y1 - y0, fill: M.color, opacity: 0.055 }, svg);
+
+    // weekday header pills
+    const wds = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    wds.forEach((w, i) => {
+      const cx = x0 + cw * i + cw / 2;
+      text(svg, cx, 88, w, {
+        'font-family': HAND, 'font-weight': 500, 'font-size': 28, 'text-anchor': 'middle',
+        fill: i >= 5 ? M.color : SOFT, 'letter-spacing': 2.2, opacity: i >= 5 ? 0.92 : 0.78
+      });
+    });
+
+    // airy Hobonichi hairline grid
+    mk('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 10, fill: 'none', stroke: 'rgba(116, 94, 72, 0.24)', 'stroke-width': 1.6 }, svg);
+    for (let r = 1; r < rows; r++) {
+      mk('line', { x1: x0, y1: y0 + ch * r, x2: x1, y2: y0 + ch * r, stroke: 'rgba(116, 94, 72, 0.16)', 'stroke-width': 1.2 }, svg);
+    }
+    for (let c = 1; c < 7; c++) {
+      mk('line', { x1: x0 + cw * c, y1: y0, x2: x0 + cw * c, y2: y1, stroke: 'rgba(116, 94, 72, 0.16)', 'stroke-width': 1.2 }, svg);
+    }
+
+    // subtle tiny botanical accent in up to 2 empty cells
     const empties = [];
     for (let i = 0; i < first; i++) empties.push(i);
     for (let i = first + days; i < rows * 7; i++) empties.push(i);
-    const r = U.rng(900 + m);
-    empties.filter((_, k) => k % 2 === 0).slice(0, 3).forEach((i, k) => {
+    empties.filter((_, k) => k === 0 || k === empties.length - 1).slice(0, 2).forEach((i, k) => {
       const cx = x0 + (i % 7 + 0.5) * cw, cy = y0 + (Math.floor(i / 7) + 0.5) * ch;
-      if (k % 2 === 0) {
-        const g = group(svg, `translate(${cx - 40} ${cy + 46}) rotate(-58)`);
-        P.line(0, 0, 112, 0, { stroke: '#6f9a5d', strokeWidth: 3 }, g);
-        for (let j = 0; j < 3; j++) {
-          const lg = group(g, `translate(${26 + j * 30} 0) rotate(${j % 2 ? 40 : -40})`);
-          P.path('M0 0 Q20 -14 40 0 Q20 14 0 0Z', solid('#8fbb7a', { strokeWidth: 2 }), lg);
-        }
-      } else {
-        star4(P, cx, cy, 26 + r() * 8, M.color);
-      }
+      if (k === 0) sparkle4(svg, cx, cy, 14, M.color, 0.28);
+      else petalFlower(svg, cx, cy, 16, M.color, '#e9c675', 0.26);
     });
     return svg;
   }
@@ -485,20 +536,67 @@
   function coverArt(book) {
     const year = book.year || CFG.year;
     const svg = newSvg();
-    const P = pen(svg, 77);
-    mk('rect', { x: 0, y: 0, width: W, height: H, fill: '#ecd08a' }, svg);
-    P.rect(-30, -30, W + 60, H + 60, { fill: 'rgba(150,110,40,0.10)', fillStyle: 'hachure', hachureGap: 13, hachureAngle: -38, fillWeight: 1.4, stroke: 'none', roughness: 1.6 });
-    const g = group(svg, 'rotate(-2.2 600 430)');
-    P.rect(290, 214, 620, 420, solid('#fbf6ec', { strokeWidth: 3.2 }), g);
-    patternDef(svg, 'pat-cover', 'flower', '#dd7f99', '#fbe3ea');
-    bigNumber(g, 600, 432, String(year), 190, 'url(#pat-cover)', '#dd7f99', 'middle');
-    text(g, 600, 548, book.title || '我们的一年', { 'font-size': 72, 'text-anchor': 'middle' });
-    tape(svg, 322, 230, -30, '#e8a3b5', 170, 50);
-    tape(svg, 880, 626, -26, '#9cc3dd', 170, 50);
-    if (book.subtitle) text(svg, 600, 760, book.subtitle, { 'font-size': 46, 'text-anchor': 'middle', fill: '#6b5a3e' });
-    [[150, 170, 30], [1060, 210, 24], [1080, 720, 30], [130, 690, 22]].forEach(([x, y, s], i) => star4(P, x, y, s, '#fbf6ec', ag(svg, 'a-twinkle', x, y, i * 0.8)));
-    flower5(P, 1000, 360, 46, '#fbf6ec', '#dd7f99', ag(svg, 'a-spin-s', 1000, 360, 0));
-    flower5(P, 200, 440, 38, '#fbf6ec', '#6f93bf', ag(svg, 'a-spin-s', 200, 440, 3));
+    const defs = mk('defs', {}, svg);
+    const { weave, gold } = linenDefs(defs, 'cv');
+
+    // warm oatmeal linen base
+    mk('rect', { width: W, height: H, fill: addRadGrad(defs, 'cv-bg', [['0%', '#f5ecdd'], ['72%', '#eadbc4'], ['100%', '#dcc7a8']], '50%', '46%', '72%') }, svg);
+    mk('rect', { width: W, height: H, fill: weave }, svg);
+
+    // terracotta-cocoa cloth top spine band + delicate cream stitch
+    mk('rect', { x: 0, y: 0, width: W, height: 108, fill: addLinGrad(defs, 'cv-sp', [['0%', '#9a6856'], ['100%', '#b47f6a']], '0%', '0%', '0%', '100%') }, svg);
+    mk('rect', { x: 0, y: 0, width: W, height: 108, fill: weave, opacity: 0.65 }, svg);
+    mk('line', { x1: 28, y1: 94, x2: W - 28, y2: 94, stroke: 'rgba(255,244,228,0.52)', 'stroke-width': 2.2, 'stroke-dasharray': '10 9', 'stroke-linecap': 'round' }, svg);
+
+    // soft sunlit warmth overlay
+    softWash(svg, defs, 'cv-lamp', 540, 340, 500, 360, '#fff7e6', 0.36);
+
+    // delicate champagne-gold double frame
+    mk('rect', { x: 54, y: 138, width: W - 108, height: H - 192, rx: 14, fill: 'none', stroke: gold, 'stroke-width': 2.4, opacity: 0.78 }, svg);
+    mk('rect', { x: 68, y: 152, width: W - 136, height: H - 220, rx: 10, fill: 'none', stroke: gold, 'stroke-width': 1.1, opacity: 0.48 }, svg);
+
+    // subtle swaying corner watercolor botanical sprigs
+    botanicalSprig(ag(svg, 'a-breeze', 110, 770, 0), 108, 778, 12, 0.92, '#96ab8b', '#cf8972');
+    botanicalSprig(ag(svg, 'a-breeze', 1090, 210, 1.8), 1092, 224, -166, 0.85, '#96ab8b', '#d9b066');
+
+    // embossed ivory label plaque in center
+    mk('rect', { x: 256, y: 218, width: 688, height: 472, rx: 16, fill: 'rgba(84, 58, 36, 0.12)', transform: 'translate(0 8)' }, svg);
+    mk('rect', { x: 256, y: 218, width: 688, height: 472, rx: 16, fill: '#fdfaf3', stroke: 'rgba(185, 147, 87, 0.45)', 'stroke-width': 2 }, svg);
+    mk('rect', { x: 274, y: 236, width: 652, height: 436, rx: 10, fill: 'none', stroke: 'rgba(185, 147, 87, 0.28)', 'stroke-width': 1.2 }, svg);
+
+    // plaque content
+    text(svg, 600, 296, 'KEEPSAKE MEMORY JOURNAL', { 'font-family': HAND, 'font-weight': 500, 'font-size': 22, 'text-anchor': 'middle', fill: GOLD, 'letter-spacing': 5.5 });
+    text(svg, 600, 444, String(year), { 'font-family': HAND, 'font-weight': 800, 'font-size': 166, 'text-anchor': 'middle', fill: gold, 'letter-spacing': 6 });
+
+    // gold divider with star
+    mk('line', { x1: 378, y1: 484, x2: 562, y2: 484, stroke: gold, 'stroke-width': 1.5, opacity: 0.65 }, svg);
+    mk('line', { x1: 638, y1: 484, x2: 822, y2: 484, stroke: gold, 'stroke-width': 1.5, opacity: 0.65 }, svg);
+    sparkle4(ag(svg, 'a-twinkle', 600, 484, 0), 600, 484, 15, GOLD, 0.9);
+
+    // book title & subtitle
+    text(svg, 600, 566, book.title || '我们的一年', { 'font-size': 68, 'text-anchor': 'middle', fill: INK, 'letter-spacing': 6 });
+    if (book.subtitle) {
+      text(svg, 600, 634, book.subtitle, { 'font-size': 34, 'text-anchor': 'middle', fill: SOFT, 'letter-spacing': 2.5 });
+    }
+
+    // crimson-terracotta wax seal on bottom-right corner of plaque
+    const wx = 908, wy = 656;
+    const seal = ag(svg, 'a-bloom', wx, wy, 0.4);
+    mk('circle', { cx: wx + 2, cy: wy + 5, r: 50, fill: 'rgba(74, 34, 24, 0.22)' }, seal);
+    mk('path', {
+      d: `M${wx} ${wy - 48} C${wx + 24} ${wy - 50} ${wx + 50} ${wy - 28} ${wx + 48} ${wy + 2} C${wx + 46} ${wy + 28} ${wx + 24} ${wy + 50} ${wx - 2} ${wy + 48} C${wx - 28} ${wy + 46} ${wx - 50} ${wy + 26} ${wx - 48} ${wy - 2} C${wx - 46} ${wy - 28} ${wx - 24} ${wy - 46} ${wx} ${wy - 48} Z`,
+      fill: addRadGrad(defs, 'cv-wax', [['0%', '#d47464'], ['62%', '#b44f44'], ['100%', '#8d362e']], '38%', '32%', '70%')
+    }, seal);
+    mk('circle', { cx: wx, cy: wy, r: 35, fill: 'none', stroke: 'rgba(255, 224, 200, 0.45)', 'stroke-width': 2 }, seal);
+    text(seal, wx, wy + 13, '✿', { 'font-size': 36, 'text-anchor': 'middle', fill: 'rgba(255, 232, 214, 0.85)' });
+
+    // bottom poetic footer & subtle silk ribbon tail
+    text(svg, 600, 774, '珍藏每一页时光', { 'font-size': 28, 'text-anchor': 'middle', fill: '#8a725a', 'letter-spacing': 4.5, opacity: 0.86 });
+    const rib = ag(svg, 'a-sway', 600, 840, 0);
+    mk('polygon', { points: '584,846 616,846 616,900 600,884 584,900', fill: '#b8685c', opacity: 0.9 }, rib);
+
+    // delicate floating gold sparkles
+    [[188, 226, 13], [1016, 360, 11], [192, 650, 10], [1024, 742, 13]].forEach(([x, y, s], i) => sparkle4(ag(svg, 'a-twinkle', x, y, i * 0.9), x, y, s, GOLD_LT, 0.78));
     return svg;
   }
 
@@ -524,58 +622,79 @@
     const year = book.year || CFG.year;
     const st = stats(book);
     const svg = newSvg();
-    const P = pen(svg, 333);
-    text(svg, 96, 196, '这一年', { 'font-size': 100 });
-    patternDef(svg, 'pat-end', 'star', '#d99f32', '#fbefd3');
-    bigNumber(svg, 1124, 214, String(year), 170, 'url(#pat-end)', '#d99f32');
+    const defs = mk('defs', {}, svg);
+    const { gold } = linenDefs(defs, 'et');
+    mk('rect', { width: W, height: H, fill: addLinGrad(defs, 'et-bg', [['0%', '#fdfaf2'], ['100%', '#f6ecdc']], '0%', '0%', '100%', '100%') }, svg);
+    mk('rect', { x: 42, y: 42, width: W - 84, height: H - 84, rx: 14, fill: 'none', stroke: gold, 'stroke-width': 1.6, opacity: 0.45 }, svg);
+    softWash(svg, defs, 'et-w1', 960, 260, 240, 200, '#ebd08a', 0.24);
+    softWash(svg, defs, 'et-w2', 260, 620, 260, 200, '#e8b6be', 0.18);
+
+    text(svg, 98, 152, 'ANNUAL RECAP', { 'font-family': HAND, 'font-size': 24, fill: GOLD, 'letter-spacing': 4.5 });
+    text(svg, 96, 232, '这一年的足迹', { 'font-size': 78, fill: INK, 'letter-spacing': 3 });
+    text(svg, 1106, 232, String(year), { 'font-family': HAND, 'font-weight': 800, 'font-size': 138, 'text-anchor': 'end', fill: gold });
+    mk('line', { x1: 96, y1: 282, x2: 1104, y2: 282, stroke: gold, 'stroke-width': 1.5, opacity: 0.45 }, svg);
+
     const lines = st.total
-      ? [`一起贴下了 ${st.total} 张照片`, st.days ? `记下了 ${st.days} 个日子` : '每一张都是好日子', st.busy ? `最热闹的是 ${st.busy} 月，有 ${st.busyN} 张` : '']
-      : ['照片还没有贴上来', '翻回去，一格一格把日子填满吧', ''];
-    const cols = ['#dd7f99', '#6faa63', '#4f8fc2'];
+      ? [`一起贴下了 ${st.total} 张珍贵瞬间`, st.days ? `点亮了 ${st.days} 个闪闪发光的日子` : '每一张都是好日子', st.busy ? `最热闹的是 ${st.busy} 月，共留下了 ${st.busyN} 份回忆` : '']
+      : ['相册还等着大家填满', '点右上角「＋ 贴照片」，一起留下 2026 的故事吧', ''];
+    const cols = ['#d0859a', '#729c68', '#6e8ca8'];
     lines.filter(Boolean).forEach((l, i) => {
-      P.circle(122, 372 + i * 140, 34, solid(cols[i], { strokeWidth: 2.2 }));
-      text(svg, 170, 390 + i * 140, l, { 'font-size': 60 });
+      const y = 396 + i * 126;
+      mk('circle', { cx: 124, cy: y - 16, r: 12, fill: cols[i], opacity: 0.85 }, svg);
+      mk('circle', { cx: 124, cy: y - 16, r: 20, fill: cols[i], opacity: 0.18 }, svg);
+      text(svg, 168, y, l, { 'font-size': 50, fill: INK });
     });
-    const hx = 1010, hy = 720;
-    P.path(`M${hx} ${hy + 70} C${hx - 120} ${hy - 10} ${hx - 70} ${hy - 110} ${hx} ${hy - 40} C${hx + 70} ${hy - 110} ${hx + 120} ${hy - 10} ${hx} ${hy + 70}Z`, solid('#e8737a'), ag(svg, 'a-beat', hx, hy, 0));
-    star4(P, 900, 600, 24, '#d99f32', ag(svg, 'a-twinkle', 900, 600, 0));
-    star4(P, 1120, 560, 18, '#d99f32', ag(svg, 'a-twinkle', 1120, 560, 1));
+
+    const hx = 992, hy = 720;
+    mk('path', { d: `M${hx} ${hy + 58} C${hx - 102} ${hy - 8} ${hx - 62} ${hy - 94} ${hx} ${hy - 34} C${hx + 62} ${hy - 94} ${hx + 102} ${hy - 8} ${hx} ${hy + 58}Z`, fill: '#d6787a', opacity: 0.88 }, ag(svg, 'a-beat', hx, hy, 0));
+    sparkle4(ag(svg, 'a-twinkle', 892, 622, 0), 892, 622, 20, GOLD, 0.8);
+    sparkle4(ag(svg, 'a-twinkle', 1094, 594, 1), 1094, 594, 15, GOLD, 0.75);
     return svg;
   }
 
   function endBottom() {
     const svg = newSvg();
-    const P = pen(svg, 444);
-    text(svg, 104, 124, '写给你们', { 'font-size': 66 });
-    for (let y = 200, i = 0; y < 850; y += 64, i++) P.line(104, y + (i % 2), 1096, y - (i % 2), { stroke: 'rgba(63,53,44,0.2)', strokeWidth: 2, roughness: 0.5, disableMultiStroke: true });
-    const g = group(svg, 'translate(1000 92) rotate(8)');
-    P.rect(-70, -44, 140, 92, solid('#fbe3ea', { strokeWidth: 2.6 }), g);
-    P.poly([[-70, -44], [0, 10], [70, -44]], { strokeWidth: 2.6 }, g);
-    P.path('M0 -4 C-24 -30 -40 -6 0 22 C40 -6 24 -30 0 -4Z', solid('#e8737a', { strokeWidth: 1.6 }), g);
+    const defs = mk('defs', {}, svg);
+    mk('rect', { width: W, height: H, fill: addLinGrad(defs, 'eb-bg', [['0%', '#fdfaf2'], ['100%', '#f7efe1']], '0%', '0%', '0%', '100%') }, svg);
+    text(svg, 106, 122, '写给你们', { 'font-size': 58, fill: INK, 'letter-spacing': 4 });
+    mk('line', { x1: 106, y1: 146, x2: 332, y2: 146, stroke: GOLD, 'stroke-width': 1.8, opacity: 0.5 }, svg);
+    for (let y = 204; y < 840; y += 64) {
+      mk('line', { x1: 106, y1: y, x2: 1094, y2: y, stroke: 'rgba(130, 108, 86, 0.18)', 'stroke-width': 1.4, 'stroke-dasharray': '2 0' }, svg);
+    }
+    // delicate miniature wax-sealed envelope
+    const g = group(svg, 'translate(1012 102) rotate(7)');
+    mk('rect', { x: -64, y: -40, width: 128, height: 82, rx: 6, fill: '#f8e6e2', stroke: '#c9a398', 'stroke-width': 1.8 }, g);
+    mk('polyline', { points: '-62,-38 0,8 62,-38', fill: 'none', stroke: '#c9a398', 'stroke-width': 1.8 }, g);
+    mk('circle', { cx: 0, cy: 6, r: 12, fill: '#c8655c' }, g);
     return svg;
   }
 
   function backTop(book) {
     const year = (book.year || CFG.year) + 1;
     const svg = newSvg();
-    const P = pen(svg, 555);
-    patternDef(svg, 'pat-back', 'dot', '#4f8fc2', '#ddeaf6');
-    bigNumber(svg, 600, 470, String(year), 230, 'url(#pat-back)', '#4f8fc2', 'middle');
-    text(svg, 600, 620, '明年，也一起', { 'font-size': 70, 'text-anchor': 'middle' });
-    P.ellipse(600, 380, 820, 330, { stroke: '#4f8fc2', strokeWidth: 3, roughness: 1.6 });
-    [[220, 200, 28], [980, 180, 24], [1020, 640, 30], [180, 660, 22]].forEach(([x, y, s], i) => star4(P, x, y, s, '#d99f32', ag(svg, 'a-twinkle', x, y, i * 0.7)));
+    const defs = mk('defs', {}, svg);
+    const { gold } = linenDefs(defs, 'bt');
+    mk('rect', { width: W, height: H, fill: addLinGrad(defs, 'bt-bg', [['0%', '#fdfaf2'], ['100%', '#f5ebdc']], '0%', '0%', '100%', '100%') }, svg);
+    softWash(svg, defs, 'bt-w', 600, 420, 340, 260, '#e8cfa0', 0.25);
+    mk('ellipse', { cx: 600, cy: 400, rx: 410, ry: 175, fill: 'none', stroke: gold, 'stroke-width': 1.8, 'stroke-dasharray': '6 8', opacity: 0.55 }, svg);
+    text(svg, 600, 466, String(year), { 'font-family': HAND, 'font-weight': 800, 'font-size': 210, 'text-anchor': 'middle', fill: gold, 'letter-spacing': 8 });
+    text(svg, 600, 616, '明年，也要继续一起', { 'font-size': 56, 'text-anchor': 'middle', fill: INK, 'letter-spacing': 5 });
+    [[210, 210, 20], [990, 196, 18], [1012, 646, 22], [190, 654, 16]].forEach(([x, y, s], i) => sparkle4(ag(svg, 'a-twinkle', x, y, i * 0.7), x, y, s, GOLD, 0.78));
     return svg;
   }
 
   function backBottom() {
     const svg = newSvg();
-    const P = pen(svg, 666);
-    mk('rect', { x: 0, y: 0, width: W, height: H, fill: '#ecd08a' }, svg);
-    P.rect(-30, -30, W + 60, H + 60, { fill: 'rgba(150,110,40,0.10)', fillStyle: 'hachure', hachureGap: 13, hachureAngle: -38, fillWeight: 1.4, stroke: 'none', roughness: 1.6 });
-    const g = group(svg, 'rotate(-10 600 330)');
-    P.circle(600, 330, 250, { stroke: '#c4584c', strokeWidth: 5, roughness: 1.2 }, g);
-    P.circle(600, 330, 212, { stroke: '#c4584c', strokeWidth: 2.6, roughness: 1.2 }, g);
-    text(g, 600, 372, '完', { 'font-size': 120, 'text-anchor': 'middle', fill: '#c4584c' });
+    const defs = mk('defs', {}, svg);
+    const { weave, gold } = linenDefs(defs, 'bb');
+    mk('rect', { width: W, height: H, fill: addRadGrad(defs, 'bb-bg', [['0%', '#f2e6d4'], ['100%', '#dac4a5']], '50%', '50%', '72%') }, svg);
+    mk('rect', { width: W, height: H, fill: weave }, svg);
+    mk('rect', { x: 54, y: 54, width: W - 108, height: H - 108, rx: 14, fill: 'none', stroke: gold, 'stroke-width': 2.2, opacity: 0.68 }, svg);
+    const g = group(svg, 'rotate(-8 600 350)');
+    mk('circle', { cx: 600, cy: 350, r: 108, fill: 'rgba(185, 92, 78, 0.08)', stroke: '#b85c4e', 'stroke-width': 3.5, 'stroke-dasharray': '18 6 42 5' }, g);
+    mk('circle', { cx: 600, cy: 350, r: 90, fill: 'none', stroke: '#b85c4e', 'stroke-width': 1.6, opacity: 0.7 }, g);
+    text(g, 600, 386, '完', { 'font-size': 102, 'text-anchor': 'middle', fill: '#b85c4e' });
+    text(svg, 600, 560, 'TO BE CONTINUED · 爱与回忆永不落幕', { 'font-family': HAND, 'font-size': 22, 'text-anchor': 'middle', fill: SOFT, 'letter-spacing': 3 });
     return svg;
   }
 
@@ -585,7 +704,6 @@
     return cache.get(key).cloneNode(true);
   }
 
-  /* returns an <svg> of the default art for page p, half 'top' | 'bottom' */
   function render(p, half, book) {
     const year = book.year || CFG.year;
     if (p === 0) return half === 'bottom' ? cached(`c|${year}|${book.title}|${book.subtitle}`, () => coverArt(book)) : null;

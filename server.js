@@ -166,14 +166,33 @@ async function mergeBookSave(incoming) {
       if (k in clean) disk[k] = clean[k];
     }
   }
+  disk.rsvpYes = Math.max(Number(disk.rsvpYes) || 0, Number(clean.rsvpYes) || 0);
   for (const pid of touchedPages) {
     const nextPg = clean.pages[pid];
     if (!nextPg || typeof nextPg !== 'object') continue;
     const prevPg = disk.pages[pid];
-    if (knownIds && prevPg && Array.isArray(prevPg.stickers) && Array.isArray(nextPg.stickers)) {
-      const curIds = new Set(nextPg.stickers.map((s) => s && s.id).filter(Boolean));
-      const concurrent = prevPg.stickers.filter((s) => s && s.id && !knownIds.has(s.id) && !curIds.has(s.id));
-      if (concurrent.length) nextPg.stickers = nextPg.stickers.concat(concurrent);
+    if (prevPg && Array.isArray(prevPg.stickers) && Array.isArray(nextPg.stickers)) {
+      const prevById = new Map(prevPg.stickers.filter((s) => s && s.id).map((s) => [s.id, s]));
+      for (const s of nextPg.stickers) {
+        if (!s || !s.id) continue;
+        const old = prevById.get(s.id);
+        if (!old) continue;
+        if (typeof old.likes === 'number') s.likes = Math.max(old.likes, Number(s.likes) || 0);
+        if (Array.isArray(old.notes) && old.notes.length) {
+          const curNotes = Array.isArray(s.notes) ? s.notes : [];
+          const seen = new Set(curNotes.map((n) => n && n.id).filter(Boolean));
+          const mergedNotes = curNotes.slice();
+          for (const n of old.notes) {
+            if (n && n.id && !seen.has(n.id)) mergedNotes.push(n);
+          }
+          s.notes = mergedNotes;
+        }
+      }
+      if (knownIds) {
+        const curIds = new Set(nextPg.stickers.map((s) => s && s.id).filter(Boolean));
+        const concurrent = prevPg.stickers.filter((s) => s && s.id && !knownIds.has(s.id) && !curIds.has(s.id));
+        if (concurrent.length) nextPg.stickers = nextPg.stickers.concat(concurrent);
+      }
     }
     disk.pages[pid] = nextPg;
   }
@@ -194,6 +213,36 @@ async function api(req, res, p, url) {
     });
   }
   if (req.method !== 'POST') return json(res, 405, { error: 'method' });
+
+  if (p === '/api/like') {
+    let body;
+    try { body = await readBody(req, 16 * 1024); } catch (e) { return json(res, e.code || 400, { error: 'body' }); }
+    let payload;
+    try { payload = JSON.parse(body.toString('utf8')); } catch (e) { return json(res, 400, { error: 'json' }); }
+    const pid = String(payload.pageId || '');
+    const sid = String(payload.stickerId || '');
+    const delta = payload.delta === -1 ? -1 : 1;
+    let disk;
+    try { disk = JSON.parse(await fsp.readFile(BOOK, 'utf8')); } catch (e) { return json(res, 500, { error: 'read' }); }
+    const pg = disk && disk.pages && disk.pages[pid];
+    const st = pg && Array.isArray(pg.stickers) && pg.stickers.find((s) => s && s.id === sid);
+    if (!st) return json(res, 404, { error: 'not_found' });
+    st.likes = Math.max(0, (Number(st.likes) || 0) + delta);
+    await writeAtomic(BOOK, JSON.stringify(disk));
+    return json(res, 200, { ok: true, likes: st.likes });
+  }
+
+  if (p === '/api/rsvp') {
+    let body;
+    try { body = await readBody(req, 8 * 1024); } catch (e) { return json(res, e.code || 400, { error: 'body' }); }
+    void body;
+    let disk;
+    try { disk = JSON.parse(await fsp.readFile(BOOK, 'utf8')); } catch (e) { return json(res, 500, { error: 'read' }); }
+    disk.rsvpYes = Math.max(0, Number(disk.rsvpYes) || 0) + 1;
+    await writeAtomic(BOOK, JSON.stringify(disk));
+    return json(res, 200, { ok: true, rsvpYes: disk.rsvpYes });
+  }
+
   if (!isOpen) {
     const ip = clientIp(req);
     if (lockedOut(ip)) return json(res, 429, { error: 'locked', message: '密码错误次数太多，请过 10 分钟再试' });
