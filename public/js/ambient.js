@@ -5,8 +5,112 @@
   const FB = window.FB, U = FB.U;
   const A = (FB.Ambient = {});
   const KIND = ['dust', 'snow', 'spark', 'petal', 'drop', 'petal', 'firefly', 'bubble', 'sparkle', 'leaf', 'osmanthus', 'leaf', 'snow', 'dust', 'dust'];
-  let cv, ctx, W = 0, H = 0, dpr = 1, parts = [], bursts = [], kind = 'dust', raf = 0, last = 0, running = false;
+  let cv, ctx, W = 0, H = 0, dpr = 1, parts = [], bursts = [], drops = [], kind = 'dust', raf = 0, last = 0, running = false;
   const sprites = {};
+  const photoCards = new Map();
+  let photoPool = [];
+  let bagIdx = 0;
+
+  function makeMiniPolaroid(img) {
+    const cw = 84, ch = 98, pad = 6, imgW = cw - pad * 2, imgH = imgW;
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    const g = c.getContext('2d');
+    // soft shadow + warm cream Polaroid body
+    g.fillStyle = '#fdfaf2';
+    g.strokeStyle = 'rgba(130, 102, 74, 0.28)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(1, 1, cw - 2, ch - 2, 5);
+    else g.rect(1, 1, cw - 2, ch - 2);
+    g.fill();
+    g.stroke();
+    // center-crop photo inside square frame
+    const sw = img.naturalWidth || 1, sh = img.naturalHeight || 1;
+    const side = Math.min(sw, sh);
+    const sx = (sw - side) / 2, sy = (sh - side) / 2;
+    g.drawImage(img, sx, sy, side, side, pad, pad, imgW, imgH);
+    // subtle glossy top-left sheen
+    const gr = g.createLinearGradient(pad, pad, pad + imgW, pad + imgH);
+    gr.addColorStop(0, 'rgba(255,255,255,0.22)');
+    gr.addColorStop(0.45, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(pad, pad, imgW, imgH);
+    // delicate tiny gold dot at bottom chin
+    g.fillStyle = 'rgba(185, 147, 87, 0.45)';
+    g.beginPath();
+    g.arc(cw / 2, ch - 8, 2, 0, Math.PI * 2);
+    g.fill();
+    return c;
+  }
+
+  function loadPhotoPool() {
+    const data = FB.Book && FB.Book.data && FB.Book.data();
+    if (!data || !data.pages) return;
+    const srcs = [];
+    const seen = new Set();
+    Object.values(data.pages).forEach((pg) => {
+      if (!pg || !Array.isArray(pg.stickers)) return;
+      pg.stickers.forEach((s) => {
+        if (!s || !s.src || s.style === 'cutout' || seen.has(s.src)) return;
+        seen.add(s.src);
+        srcs.push(s.src);
+      });
+    });
+    // shuffle pool
+    for (let i = srcs.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const t = srcs[i]; srcs[i] = srcs[j]; srcs[j] = t;
+    }
+    photoPool = srcs;
+    bagIdx = 0;
+    // warm up offscreen mini Polaroid canvases lazily
+    srcs.slice(0, 28).forEach((src) => {
+      if (photoCards.has(src)) return;
+      photoCards.set(src, null);
+      FB.Store.resolve(src).then((url) => {
+        if (!url) return;
+        const im = new Image();
+        im.onload = () => { if (im.naturalWidth) photoCards.set(src, makeMiniPolaroid(im)); };
+        im.src = url;
+      }).catch(() => {});
+    });
+  }
+  A.refreshPhotos = loadPhotoPool;
+
+  function nextPhotoCard() {
+    if (!photoPool.length) loadPhotoPool();
+    const ready = photoPool.filter((s) => photoCards.get(s));
+    if (!ready.length) return null;
+    const src = ready[bagIdx % ready.length];
+    bagIdx = (bagIdx + 1) % ready.length;
+    return photoCards.get(src);
+  }
+
+  function spawnPhotoDrop(x, y, vxHint) {
+    if (FB.reduced || !ctx) return;
+    const card = nextPhotoCard();
+    if (!card) return;
+    if (!running) start();
+    if (drops.length >= 18) drops.shift();
+    const baseScale = Math.min(1, Math.max(0.62, W / 540));
+    drops.push({
+      card,
+      x: x + (Math.random() - 0.5) * 14,
+      y: y + (Math.random() - 0.5) * 10,
+      vx: (vxHint || 0) * 0.16 + (Math.random() - 0.5) * 58,
+      vy: -38 - Math.random() * 44,
+      g: 235 + Math.random() * 85,
+      rot: (Math.random() - 0.5) * 0.48,
+      vr: (Math.random() - 0.5) * 1.9,
+      ph: Math.random() * Math.PI * 2,
+      sway: 18 + Math.random() * 22,
+      flipSpd: 1.6 + Math.random() * 1.8,
+      scale: (0.58 + Math.random() * 0.24) * baseScale,
+      t: 0,
+      dur: 1.65 + Math.random() * 0.65
+    });
+  }
 
   function sprite(k, variant) {
     const key = k + variant;
@@ -123,6 +227,32 @@
       ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
       ctx.restore();
     }
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      d.t += dt;
+      if (d.t >= d.dur || d.y > H + 90) { drops.splice(i, 1); continue; }
+      const u = d.t / d.dur;
+      d.vy += d.g * dt;
+      d.vx *= Math.pow(0.42, dt);
+      d.x += (d.vx + Math.sin(d.t * 3.8 + d.ph) * d.sway) * dt;
+      d.y += d.vy * dt;
+      d.rot += d.vr * dt;
+      const enter = u < 0.12 ? (0.45 + 0.55 * (u / 0.12)) : 1;
+      const alpha = u < 0.12 ? (u / 0.12) : u > 0.72 ? (1 - (u - 0.72) / 0.28) : 1;
+      const w = d.card.width * d.scale * enter;
+      const h = d.card.height * d.scale * enter;
+      const tiltX = 0.78 + 0.22 * Math.cos(d.t * d.flipSpd + d.ph);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha * 0.94);
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.rot);
+      ctx.scale(tiltX, 1);
+      ctx.shadowColor = 'rgba(18, 10, 4, 0.34)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 5;
+      ctx.drawImage(d.card, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    }
     ctx.globalAlpha = 1;
     raf = running ? requestAnimationFrame(frame) : 0;
   }
@@ -221,12 +351,49 @@
   }
   A.place = placeProps;
 
+  function setupTrail() {
+    let activeId = null, lx = 0, ly = 0, hasLast = false, lastT = 0;
+    const allowed = (target) => {
+      if (FB.reduced) return false;
+      if (FB.Editor && FB.Editor.on) return false;
+      if (FB.Lightbox && FB.Lightbox.isOpen()) return false;
+      if (FB.Intro && FB.Intro.running) return false;
+      if (document.querySelector('.mbg')) return false;
+      if (target && target.closest && target.closest('button, input, textarea, #nav, #picker, #corner, #top-left')) return false;
+      return true;
+    };
+    window.addEventListener('pointerdown', (e) => {
+      if (!allowed(e.target)) { activeId = null; return; }
+      activeId = e.pointerId;
+      lx = e.clientX; ly = e.clientY; hasLast = true;
+    }, { passive: true });
+    window.addEventListener('pointermove', (e) => {
+      const isTouch = e.pointerType !== 'mouse';
+      if (isTouch && e.pointerId !== activeId) return;
+      if (!allowed(e.target)) return;
+      if (!hasLast) { lx = e.clientX; ly = e.clientY; hasLast = true; return; }
+      const now = performance.now();
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      const dist = Math.hypot(dx, dy);
+      const step = isTouch ? 42 : 76;
+      if (dist >= step && now - lastT >= 85) {
+        spawnPhotoDrop(e.clientX, e.clientY, dx / Math.max(0.016, (now - lastT) / 1000) * 0.22);
+        lx = e.clientX; ly = e.clientY; lastT = now;
+      }
+    }, { passive: true });
+    const end = (e) => { if (e.pointerId === activeId) activeId = null; };
+    window.addEventListener('pointerup', end, { passive: true });
+    window.addEventListener('pointercancel', end, { passive: true });
+  }
+
   A.init = function () {
     cv = document.getElementById('ambient');
     if (!cv) return;
     ctx = cv.getContext('2d');
     drawProps();
     resize();
+    loadPhotoPool();
+    setupTrail();
     let rt = 0;
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (!(FB.Editor && FB.Editor.on)) start(); });

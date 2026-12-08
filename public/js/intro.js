@@ -144,43 +144,34 @@
     const sndBtn = root.querySelector('.in-snd');
     const syncSndBtn = () => {
       const on = FB.Music && FB.Music.isWanted ? FB.Music.isWanted() : true;
-      const playing = !!(FB.Music && FB.Music.playing);
       sndBtn.classList.toggle('off', !on);
-      sndBtn.classList.toggle('need-tap', on && !playing && FB.Music && FB.Music.hasMusic && FB.Music.hasMusic());
-      sndBtn.textContent = on ? (playing ? '♪' : '♪ 开启声音') : '♪̸';
+      sndBtn.textContent = on ? '♪' : '♪̸';
     };
     syncSndBtn();
-    // Re-check once autoplay promise resolves
-    if (FB.Music && FB.Music.ready) FB.Music.ready.then(syncSndBtn);
 
     sndBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!FB.Music) return;
-      if (FB.Music.isWanted() && !FB.Music.playing) {
-        FB.Snd && FB.Snd.unlock();
-        FB.Music.play().then(syncSndBtn);
-      } else {
-        FB.Music.toggle();
-        syncSndBtn();
-      }
+      FB.Snd && FB.Snd.unlock();
+      FB.Music.toggle();
+      syncSndBtn();
     });
 
-    // Any touch/click on the movie attempts to start music if browser blocked autoplay (without skipping movie!)
-    const tryUnlockAudio = () => {
+    const tryPlayMusic = () => {
       if (FB.Snd) FB.Snd.unlock();
       if (FB.Music && FB.Music.isWanted && FB.Music.isWanted() && !FB.Music.playing) {
         FB.Music.play().then(syncSndBtn);
       }
     };
-    root.addEventListener('pointerdown', tryUnlockAudio);
-    document.addEventListener('WeixinJSBridgeReady', tryUnlockAudio, { once: true });
+    root.addEventListener('pointerdown', tryPlayMusic, { passive: true });
+    document.addEventListener('WeixinJSBridgeReady', tryPlayMusic, { once: true });
 
     document.body.appendChild(root);
     void root.offsetWidth;
     root.classList.add('play');
 
-    // Retry music right as animation starts
-    tryUnlockAudio();
+    // Start music right at frame 0 of the movie
+    tryPlayMusic();
 
     let finished = false;
     let t1 = 0, t2 = 0;
@@ -202,7 +193,7 @@
 
     root.querySelector('.in-skip').addEventListener('click', (e) => {
       e.stopPropagation();
-      tryUnlockAudio();
+      tryPlayMusic();
       finish(true);
     });
 

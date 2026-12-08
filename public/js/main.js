@@ -138,6 +138,7 @@
     await FB.Store.init();
     const [loaded, custom] = await Promise.all([FB.Store.loadBook(), FB.Store.custom().catch(() => ({}))]);
     const data = normalize(loaded);
+    FB.Music.init((custom && custom.music) || []);
     FB.customDesk = (custom && custom.desk) || null;
     if (FB.customDesk) { const pre = new Image(); pre.src = FB.customDesk; }
     try {
@@ -156,7 +157,6 @@
     if (FB.Ambient) { FB.Ambient.init(); FB.Book.on('change', (p) => FB.Ambient.setPage(p)); }
     setupNav();
     setupCorner();
-    FB.Music.init((custom && custom.music) || []);
     FB.Book.on('settle', onSettle);
     const bk = $('#book');
     const hot = window.claude && window.claude.hot;

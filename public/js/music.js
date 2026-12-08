@@ -55,6 +55,16 @@
     paint();
     return wanted;
   };
+  function wxPlay() {
+    if (!audio || !wanted || M.playing) return;
+    if (window.WeixinJSBridge && window.WeixinJSBridge.invoke) {
+      try {
+        window.WeixinJSBridge.invoke('getNetworkType', {}, () => { M.play(); });
+        return;
+      } catch (e) { /* fall through */ }
+    }
+    M.play();
+  }
   function arm() {
     if (armed) return;
     armed = true;
@@ -62,11 +72,11 @@
       if (M.playing || !wanted) return;
       M.play().then((ok) => { if (ok) off(); });
     };
-    const evs = ['pointerdown', 'keydown', 'touchend', 'click'];
+    const evs = ['touchstart', 'touchend', 'pointerdown', 'mousedown', 'keydown', 'click'];
     const off = () => evs.forEach((e) => document.removeEventListener(e, go, true));
-    evs.forEach((e) => document.addEventListener(e, go, true));
-    document.addEventListener('WeixinJSBridgeReady', go, false);
-    if (window.WeixinJSBridge) go();
+    evs.forEach((e) => document.addEventListener(e, go, { capture: true, passive: true }));
+    document.addEventListener('WeixinJSBridgeReady', wxPlay, false);
+    if (window.WeixinJSBridge) wxPlay();
   }
 
   M.init = function (list) {
@@ -74,8 +84,11 @@
     FB.Snd.on = wanted;
     if (!M.list.length) { paint(); return; }
     audio = new Audio();
+    audio.autoplay = true;
     audio.preload = 'auto';
     audio.setAttribute('playsinline', '');
+    audio.setAttribute('webkit-playsinline', '');
+    audio.addEventListener('canplay', () => { if (!M.playing && wanted) wxPlay(); }, { once: true });
     audio.addEventListener('ended', () => { if (M.list.length > 1) { load(idx + 1); M.play(); } });
     audio.addEventListener('error', () => { if (M.list.length > 1 && idx < M.list.length - 1) { load(idx + 1); M.play(); } });
     load(0);
@@ -83,7 +96,9 @@
       if (document.hidden) { if (M.playing) { audio.pause(); M.resume = true; } }
       else if (M.resume) { M.resume = false; if (wanted) audio.play().catch(() => {}); }
     });
-    M.ready = M.play().then((ok) => { if (!ok) arm(); return ok; });
+    arm();
+    M.ready = M.play();
+    wxPlay();
     paint();
   };
 })();

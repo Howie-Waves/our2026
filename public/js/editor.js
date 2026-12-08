@@ -696,7 +696,7 @@
     tool = status = fileInput = null;
     document.getElementById('nav').classList.remove('away');
     document.getElementById('corner').hidden = false;
-    if (FB.Ambient) FB.Ambient.pause(false);
+    if (FB.Ambient) { FB.Ambient.pause(false); if (FB.Ambient.refreshPhotos) FB.Ambient.refreshPhotos(); }
     FB.Book.resize();
     FB.Book.refreshStats();
   };

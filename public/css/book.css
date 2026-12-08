@@ -1048,8 +1048,7 @@ body.editing #toast { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 124p
   color: rgba(250, 240, 224, 0.92);
   font: 13.5px/1 var(--cn);
 }
-#intro .in-snd { min-width: 34px; padding: 0 10px; font: 15px/1 var(--cn); }
+#intro .in-snd { width: 34px; padding: 0; font: 16px/1 var(--hand); }
 #intro .in-snd.off { opacity: 0.5; }
-#intro .in-snd.need-tap { border-color: rgba(242, 206, 140, 0.65); background: rgba(68, 44, 24, 0.78); color: #fce8c0; font-size: 13px; animation: hintPulse 2s ease-in-out infinite; }
 #intro .in-skip { padding: 0 14px; }
 #intro .in-snd:active, #intro .in-skip:active { transform: scale(0.94); }
