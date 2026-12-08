@@ -30,11 +30,21 @@
     b.title = wanted ? '声音：开' : '声音：关';
     b.setAttribute('aria-pressed', String(wanted));
   }
+  M.hasMusic = () => M.list.length > 0;
+  M.isWanted = () => wanted;
+  M.trackName = function () {
+    if (!M.list.length) return '';
+    try {
+      const raw = decodeURIComponent(M.list[idx] || M.list[0]).split('/').pop() || '';
+      return raw.replace(/\.[^.]+$/, '');
+    } catch (e) { return ''; }
+  };
   M.play = function () {
     if (!audio || !wanted || !M.list.length) return Promise.resolve(false);
-    try { audio.volume = 0; } catch (e) { /* ignore */ }
+    if (M.playing && !audio.paused) return Promise.resolve(true);
+    try { audio.volume = 0.05; } catch (e) { /* ignore */ }
     const p = audio.play();
-    return (p && p.then ? p : Promise.resolve()).then(() => { M.playing = true; fadeTo(0.55, 1800); paint(); return true; }).catch(() => false);
+    return (p && p.then ? p : Promise.resolve()).then(() => { M.playing = true; fadeTo(0.68, 1000); paint(); return true; }).catch(() => false);
   };
   M.pause = function () { if (!audio) return; M.playing = false; fadeTo(0, 500); paint(); };
   M.toggle = function () {
@@ -73,7 +83,7 @@
       if (document.hidden) { if (M.playing) { audio.pause(); M.resume = true; } }
       else if (M.resume) { M.resume = false; if (wanted) audio.play().catch(() => {}); }
     });
-    M.play().then((ok) => { if (!ok) arm(); });
+    M.ready = M.play().then((ok) => { if (!ok) arm(); return ok; });
     paint();
   };
 })();

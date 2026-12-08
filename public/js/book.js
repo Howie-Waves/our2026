@@ -212,8 +212,12 @@
       });
       box.appendChild(seal);
     };
+    const serverCount = Math.max(0, Number(data.rsvpYes) || 0);
+    if (serverCount === 0 && U.ls.get('fb-rsvp-2027', false)) {
+      U.ls.set('fb-rsvp-2027', false);
+    }
     if (U.ls.get('fb-rsvp-2027', false)) {
-      renderDone(Math.max(1, Number(data.rsvpYes) || 1));
+      renderDone(serverCount);
       return box;
     }
     const btns = U.el('div', 'rsvp-btns');
