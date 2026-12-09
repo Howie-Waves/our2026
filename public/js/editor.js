@@ -654,6 +654,7 @@
   /* ---------------- enter / exit ---------------- */
   E.enter = async function () {
     if (E.on) return;
+    if (FB.Autoplay && FB.Autoplay.isRunning && FB.Autoplay.isRunning()) FB.Autoplay.stop(false);
     if (FB.Store.mode === 'server' && !(await FB.Store.authed()) && !(await askPassword())) return;
     if (FB.Store.mode === 'server' && FB.normalize) {
       try {

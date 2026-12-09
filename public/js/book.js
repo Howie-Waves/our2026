@@ -331,36 +331,49 @@
   function makeLeaf(i) {
     const el = U.el('div', 'leaf rest-front');
     const front = U.el('div', 'face front'), back = U.el('div', 'face back');
+    back.style.display = 'none';
     const fShade = U.el('i', 'shade'), fCast = U.el('i', 'cast'), bShade = U.el('i', 'shade'), bCast = U.el('i', 'cast');
     const fSheen = U.el('i', 'sheen'), bSheen = U.el('i', 'sheen');
     front.append(fShade, fSheen, fCast);
     back.append(bShade, bSheen, bCast);
     el.append(front, back);
-    return { i, el, front, back, fShade, fCast, bShade, bCast, fSheen, bSheen, angle: 0, mode: 'rest-front', anim: null, drag: null, hover: null, rendered: { front: false, back: false }, k: 0 };
+    return { i, el, front, back, fShade, fCast, bShade, bCast, fSheen, bSheen, angle: 0, mode: 'rest-front', _flyBack: null, anim: null, drag: null, hover: null, rendered: { front: false, back: false }, k: 0 };
   }
   const depthOff = (k) => (k <= 0 ? 0 : PH * 0.15 * (1 - Math.pow(0.7, k)));
+  const maxStack = () => (window.innerWidth < 600 ? 3 : CFG.maxDepth);
 
   function setRest(l, side, k) {
     const mode = 'rest-' + side;
     const changed = l.mode !== mode;
-    const hidden = k > CFG.maxDepth;
+    const fromFly = l.mode === 'landing' || l.mode === 'fly' || l.mode === 'jump';
+    const hidden = k > maxStack();
     if (changed) {
-      l.el.classList.add('snap');
+      if (fromFly) l.el.style.transition = 'none';
       l.el.classList.remove('flying', 'rest-front', 'rest-back');
       l.el.classList.add(mode);
       l.mode = mode;
+      l._flyBack = null;
+      if (side === 'front') {
+        l.front.style.display = '';
+        l.back.style.display = 'none';
+        l.back.style.transform = '';
+      } else {
+        l.front.style.display = 'none';
+        l.back.style.display = '';
+        l.back.style.transform = 'scaleY(-1)';
+      }
     }
     l.el.classList.toggle('hidden', hidden);
     const off = depthOff(k), sx = 1 - 0.012 * k;
     l.el.style.transform = side === 'front'
-      ? `translateY(${off.toFixed(1)}px) scaleX(${sx.toFixed(4)})`
-      : `translateY(${(-off).toFixed(1)}px) scaleY(-1) scaleX(${sx.toFixed(4)})`;
+      ? `translate3d(0,${off.toFixed(1)}px,0) scaleX(${sx.toFixed(4)})`
+      : `translate3d(0,${(-off).toFixed(1)}px,0) scaleY(-1) scaleX(${sx.toFixed(4)})`;
     l.el.style.zIndex = String(500 - k);
-    l.fShade.style.opacity = side === 'front' ? String(Math.min(0.42, k * 0.075)) : '0';
-    l.bShade.style.opacity = side === 'back' ? String(Math.min(0.42, k * 0.075)) : '0';
-    if (changed) { void l.el.offsetWidth; l.el.classList.remove('snap'); }
+    l.fShade.style.opacity = side === 'front' ? String(Math.min(0.42, k * 0.085)) : '0';
+    l.bShade.style.opacity = side === 'back' ? String(Math.min(0.42, k * 0.085)) : '0';
+    if (changed && fromFly) requestAnimationFrame(() => { if (l.mode !== 'fly') l.el.style.transition = ''; });
     l.k = k;
-    if (!hidden) ensureFaces(l, side);
+    if (!hidden && k <= 1) ensureFaces(l, side);
   }
 
   function relayout() {
@@ -372,12 +385,13 @@
     tops.up = ups[0] || null;
     downs.forEach((l, k) => setRest(l, 'front', k));
     ups.forEach((l, k) => setRest(l, 'back', k));
-    const kb = Math.min(downs.length, CFG.maxDepth + 1);
-    $.board.style.transform = `translateY(${depthOff(kb).toFixed(1)}px) scaleX(${(1 - 0.012 * kb).toFixed(4)})`;
+    const ms = maxStack();
+    const kb = Math.min(downs.length, ms + 1);
+    $.board.style.transform = `translate3d(0,${depthOff(kb).toFixed(1)}px,0) scaleX(${(1 - 0.012 * kb).toFixed(4)})`;
     leaves.forEach((l) => { l.fCast.style.opacity = '0'; l.bCast.style.opacity = '0'; });
     const anyUp = ups.length > 0 || leaves.some((l) => l.mode === 'fly');
-    const topY = anyUp ? -depthOff(Math.min(Math.max(ups.length - 1, 0), CFG.maxDepth)) : PH;
-    const botY = 2 * PH + depthOff(Math.min(downs.length, CFG.maxDepth + 1));
+    const topY = anyUp ? -depthOff(Math.min(Math.max(ups.length - 1, 0), ms)) : PH;
+    const botY = 2 * PH + depthOff(Math.min(downs.length, ms + 1));
     $.shadow.style.top = topY + 'px';
     $.shadow.style.height = (botY - topY) + 'px';
     $.book.classList.toggle('closed', s === 0 && !leaves[0].anim && leaves[0].mode !== 'fly');
@@ -385,27 +399,40 @@
 
   function startFly(l) {
     clearLive();
-    l.el.classList.add('snap');
     l.el.classList.remove('rest-front', 'rest-back', 'hidden');
     l.el.classList.add('flying');
     l.mode = 'fly';
+    l._flyBack = null;
     ensureFaces(l, 'both');
+    // also ensure the newly exposed face underneath is ready before the leaf lifts
+    if (l.i + 1 < L) ensureFaces(leaves[l.i + 1], 'front');
+    if (l.i - 1 >= 0) ensureFaces(leaves[l.i - 1], 'back');
     applyFly(l);
-    void l.el.offsetWidth;
-    l.el.classList.remove('snap');
     relayout();
     if (FB.Editor) FB.Editor.beforeFlip();
   }
   function applyFly(l) {
     const a = U.clamp(l.angle, 0, 180);
-    l.el.style.transform = `rotateX(${a.toFixed(2)}deg)`;
+    const showBack = a >= 90;
+    if (l._flyBack !== showBack) {
+      l._flyBack = showBack;
+      l.front.style.display = showBack ? 'none' : '';
+      l.back.style.display = showBack ? '' : 'none';
+      l.back.style.transform = showBack ? 'scaleY(-1)' : '';
+    }
+    const persp = Math.round(PW * 4.6);
+    l.el.style.transform = `perspective(${persp}px) rotateX(${a.toFixed(2)}deg)`;
     l.el.style.zIndex = String(1000 + Math.round(Math.sin((a * Math.PI) / 180) * 800));
-    l.fShade.style.opacity = (0.32 * U.smooth(0, 95, a)).toFixed(3);
-    l.bShade.style.opacity = (0.32 * U.smooth(0, 95, 180 - a)).toFixed(3);
+    l.fShade.style.opacity = showBack ? '0' : (0.32 * U.smooth(0, 90, a)).toFixed(3);
+    l.bShade.style.opacity = showBack ? (0.32 * U.smooth(0, 90, 180 - a)).toFixed(3) : '0';
     const sn = Math.sin((a * Math.PI) / 180);
-    l.fSheen.style.opacity = l.bSheen.style.opacity = (sn * 0.9).toFixed(3);
-    l.fSheen.style.backgroundPosition = `0 ${(100 - a / 1.8).toFixed(1)}%`;
-    l.bSheen.style.backgroundPosition = `0 ${(a / 1.8).toFixed(1)}%`;
+    if (!showBack) {
+      l.fSheen.style.opacity = (sn * 0.85).toFixed(3);
+      l.fSheen.style.backgroundPosition = `0 ${(100 - a / 1.8).toFixed(1)}%`;
+    } else {
+      l.bSheen.style.opacity = (sn * 0.85).toFixed(3);
+      l.bSheen.style.backgroundPosition = `0 ${(a / 1.8).toFixed(1)}%`;
+    }
   }
   function land(l) {
     l.anim = null;
@@ -492,9 +519,21 @@
   }
 
   let settleTimer = 0;
+  function warmNeighbors() {
+    for (let d = -1; d <= 2; d++) {
+      const i = s + d;
+      if (i >= 0 && i < L) ensureFaces(leaves[i], 'both');
+    }
+  }
   function settled() {
     clearTimeout(settleTimer);
-    settleTimer = setTimeout(() => { if (!Book.busy()) { setLive(); emit('settle', s); } }, 30);
+    settleTimer = setTimeout(() => {
+      if (!Book.busy()) {
+        setLive();
+        emit('settle', s);
+        setTimeout(() => { if (!Book.busy()) warmNeighbors(); }, 120);
+      }
+    }, 30);
   }
 
   /* the page being looked at: its drawings move, its videos play, its photos get pasted in */
@@ -611,7 +650,7 @@
     if (e.button && e.button !== 0) return;
     if (ptr) return;
     if (FB.Lightbox && FB.Lightbox.isOpen()) return;
-    if (e.target.closest && e.target.closest('button, a, input, textarea, #edit-layer, .menu, #etool, #nav, #picker, #corner')) return;
+    if (e.target.closest && e.target.closest('button, a, input, textarea, #edit-layer, .menu, #etool, #nav, #picker, #corner, #top-left, #autodock')) return;
     const isMouse = e.pointerType === 'mouse';
     const onSticker = !editing() ? findStickerNear(e.clientX, e.clientY, e.target, isMouse) : null;
     ptr = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false, dir: 0, leaf: null, target: e.target, onSticker, isMouse };
@@ -843,16 +882,16 @@
     let rt = 0;
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(measure, 80); });
     void root;
-    // pre-render the remaining faces a little at a time so later riffles stay smooth
+    // pre-render the remaining faces smoothly while idle so flips never stall
     let next = 0;
     const warm = () => {
-      if (Book.busy()) { setTimeout(warm, 400); return; }
+      if (Book.busy() || (FB.Intro && FB.Intro.running)) { setTimeout(warm, 350); return; }
       while (next < L && leaves[next].rendered.front && leaves[next].rendered.back) next++;
       if (next >= L) return;
       ensureFaces(leaves[next], 'both');
-      setTimeout(warm, 60);
+      setTimeout(warm, 90);
     };
-    setTimeout(warm, 1200);
+    setTimeout(warm, 600);
     startInvite();
   };
 })();

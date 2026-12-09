@@ -48,6 +48,8 @@
       return a.y - b.y || a.x - b.x;
     });
   }
+  LB.pagePhotos = (p) => sorted(p).filter((s) => s.style !== 'cutout');
+  LB.setFlipped = (on) => setFlipped(on);
 
   function monthAccent(m, parsedDate) {
     const mm = (parsedDate && parsedDate.m) || (m >= 1 && m <= 12 ? m : 0);
@@ -256,6 +258,7 @@
 
   async function editCurrentNote() {
     if (!canEditNote()) return;
+    if (FB.Autoplay && FB.Autoplay.pause) FB.Autoplay.pause();
     const st = list[idx];
     if (!st) return;
     if (FB.Store.mode === 'server' && !(await FB.Store.authed())) {
@@ -281,6 +284,7 @@
 
   async function addBackNote() {
     if (!canEditNote()) return;
+    if (FB.Autoplay && FB.Autoplay.pause) FB.Autoplay.pause();
     const st = list[idx];
     if (!st) return;
     if (FB.Store.mode === 'server' && !(await FB.Store.authed())) {
@@ -348,9 +352,12 @@
     if (an) an.onfinish = () => an.cancel();
   }
 
-  LB.close = async function () {
+  LB.close = async function (fromAuto) {
     if (!open || closing) return;
     if (document.querySelector('.mbg')) return;
+    if (!fromAuto && FB.Autoplay && FB.Autoplay.isRunning && FB.Autoplay.isRunning()) {
+      FB.Autoplay.stop(true);
+    }
     closing = true;
     card.classList.remove('is-flipped');
     flipped = false;
@@ -367,6 +374,88 @@
     open = false;
     closing = false;
     if (an) an.cancel();
+  };
+
+  LB.preloadPhoto = function (st) {
+    if (!st || st.video) return Promise.resolve();
+    const target = st.full || st.src;
+    if (!target) return Promise.resolve();
+    return FB.Store.resolve(target).then((u) => {
+      if (!u) return;
+      return new Promise((res) => {
+        const im = new Image();
+        im.onload = im.onerror = res;
+        im.src = u;
+        setTimeout(res, 600);
+      });
+    }).catch(() => {});
+  };
+
+  let transStep = 0;
+  LB.openAuto = async function (p, photoIdx) {
+    const photos = LB.pagePhotos(p);
+    if (!photos.length || photoIdx < 0 || photoIdx >= photos.length) return false;
+    const nextSt = photos[photoIdx];
+
+    if (open) {
+      // Preload incoming photo first so the transition never blinks
+      const pre = LB.preloadPhoto(nextSt);
+      const variants = [
+        { out: 'translate(-34px, -18px) rotate(-5.5deg) scale(0.91)', inp: 'translate(38px, 22px) rotate(5deg) scale(0.92)' },
+        { out: 'translate(32px, -16px) rotate(5deg) scale(0.91)', inp: 'translate(-36px, 20px) rotate(-4.5deg) scale(0.92)' },
+        { out: 'translate(0px, -28px) rotate(-3.5deg) scale(0.9)', inp: 'translate(0px, 30px) rotate(3.8deg) scale(0.92)' }
+      ];
+      const v = variants[transStep++ % variants.length];
+      const baseOut = card.style.transform || 'translate(-50%, -50%)';
+      if (card.animate && !FB.reduced) {
+        const outAnim = card.animate(
+          [
+            { opacity: 1, transform: baseOut, filter: 'blur(0px)' },
+            { opacity: 0, transform: `${baseOut} ${v.out}`, filter: 'blur(2.5px)' }
+          ],
+          { duration: 360, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' }
+        );
+        await Promise.all([outAnim.finished.catch(() => {}), pre]);
+        if (!open) { outAnim.cancel(); return false; }
+        pageIdx = p;
+        list = photos;
+        idx = photoIdx;
+        fromEl = document.querySelector(`.face .sk[data-id="${CSS.escape(nextSt.id)}"]`) || null;
+        fill();
+        await ready();
+        outAnim.cancel();
+        // restart Ken Burns zoom smoothly on new image
+        img.classList.remove('kb-run');
+        void img.offsetWidth;
+        img.classList.add('kb-run');
+        if (FB.Snd) FB.Snd.tap();
+        const baseIn = card.style.transform || 'translate(-50%, -50%)';
+        const inAnim = card.animate(
+          [
+            { opacity: 0, transform: `${baseIn} ${v.inp}`, filter: 'blur(2.5px)' },
+            { opacity: 1, transform: baseIn, filter: 'blur(0px)' }
+          ],
+          { duration: 560, easing: 'cubic-bezier(.18, .92, .26, 1)' }
+        );
+        await inAnim.finished.catch(() => {});
+      } else {
+        await pre;
+        pageIdx = p; list = photos; idx = photoIdx;
+        fill();
+      }
+      return true;
+    }
+
+    await LB.preloadPhoto(nextSt);
+    pageIdx = p;
+    list = photos;
+    idx = photoIdx;
+    fromEl = document.querySelector(`.face .sk[data-id="${CSS.escape(nextSt.id)}"]`) || null;
+    await show();
+    img.classList.remove('kb-run');
+    void img.offsetWidth;
+    img.classList.add('kb-run');
+    return true;
   };
 
   function go(d) {
@@ -497,7 +586,7 @@
     nextB = root.querySelector('.lb-next');
     editB = root.querySelector('.lb-edit-cap');
 
-    root.querySelector('.lb-x').addEventListener('click', LB.close);
+    root.querySelector('.lb-x').addEventListener('click', () => LB.close(false));
     editB.addEventListener('click', (e) => { e.stopPropagation(); editCurrentNote(); });
     likeB.addEventListener('click', (e) => { e.stopPropagation(); toggleLike(e.clientX, e.clientY, false); });
     flipFrontB.addEventListener('click', (e) => { e.stopPropagation(); setFlipped(true); });

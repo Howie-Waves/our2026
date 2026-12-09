@@ -56,6 +56,13 @@
       b.addEventListener('click', () => { picker.hidden = true; FB.Snd.unlock(); FB.Book.flipTo(p); });
       picker.appendChild(b);
     });
+    const autoAllB = U.el('button', 'full-row pri-row', { type: 'button', text: '▶ 从头自动播放全年回忆' });
+    autoAllB.addEventListener('click', () => {
+      picker.hidden = true;
+      FB.Snd.unlock();
+      if (FB.Autoplay) FB.Autoplay.start(true);
+    });
+    picker.appendChild(autoAllB);
     const replayB = U.el('button', 'full-row', { type: 'button', text: '🎬 重温电影胶片开场' });
     replayB.addEventListener('click', () => {
       picker.hidden = true;
@@ -116,8 +123,9 @@
 
   /* ---------------- corner buttons ---------------- */
   function setupCorner() {
-    const snd = $('#btn-sound'), ed = $('#btn-edit'), rand = $('#btn-rand');
+    const snd = $('#btn-sound'), ed = $('#btn-edit'), rand = $('#btn-rand'), auto = $('#btn-auto');
     snd.addEventListener('click', (e) => { e.stopPropagation(); FB.Music.toggle(); });
+    if (auto) auto.addEventListener('click', (e) => { e.stopPropagation(); FB.Snd.unlock(); if (FB.Autoplay) FB.Autoplay.toggle(); });
     if (rand) rand.addEventListener('click', (e) => { e.stopPropagation(); FB.Snd.unlock(); FB.Lightbox.openRandom(); });
     if (FB.Store.openEdit !== false || params.has('edit') || window.FB_PREVIEW) {
       ed.hidden = false;

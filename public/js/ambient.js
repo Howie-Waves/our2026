@@ -12,34 +12,40 @@
   let bagIdx = 0;
 
   function makeMiniPolaroid(img) {
-    const cw = 84, ch = 98, pad = 6, imgW = cw - pad * 2, imgH = imgW;
+    const cw = 84, ch = 98, pad = 6, imgW = cw - pad * 2, imgH = imgW, m = 10;
     const c = document.createElement('canvas');
-    c.width = cw; c.height = ch;
+    c.width = cw + m * 2; c.height = ch + m * 2;
     const g = c.getContext('2d');
-    // soft shadow + warm cream Polaroid body
+    // pre-bake soft shadow ONCE into the sprite so per-frame drawing has zero shadowBlur cost
+    g.save();
+    g.shadowColor = 'rgba(18, 10, 4, 0.34)';
+    g.shadowBlur = 9;
+    g.shadowOffsetY = 4;
     g.fillStyle = '#fdfaf2';
+    g.beginPath();
+    if (g.roundRect) g.roundRect(m + 1, m + 1, cw - 2, ch - 2, 5);
+    else g.rect(m + 1, m + 1, cw - 2, ch - 2);
+    g.fill();
+    g.restore();
     g.strokeStyle = 'rgba(130, 102, 74, 0.28)';
     g.lineWidth = 1.5;
     g.beginPath();
-    if (g.roundRect) g.roundRect(1, 1, cw - 2, ch - 2, 5);
-    else g.rect(1, 1, cw - 2, ch - 2);
-    g.fill();
+    if (g.roundRect) g.roundRect(m + 1, m + 1, cw - 2, ch - 2, 5);
+    else g.rect(m + 1, m + 1, cw - 2, ch - 2);
     g.stroke();
     // center-crop photo inside square frame
     const sw = img.naturalWidth || 1, sh = img.naturalHeight || 1;
     const side = Math.min(sw, sh);
     const sx = (sw - side) / 2, sy = (sh - side) / 2;
-    g.drawImage(img, sx, sy, side, side, pad, pad, imgW, imgH);
-    // subtle glossy top-left sheen
-    const gr = g.createLinearGradient(pad, pad, pad + imgW, pad + imgH);
+    g.drawImage(img, sx, sy, side, side, m + pad, m + pad, imgW, imgH);
+    const gr = g.createLinearGradient(m + pad, m + pad, m + pad + imgW, m + pad + imgH);
     gr.addColorStop(0, 'rgba(255,255,255,0.22)');
     gr.addColorStop(0.45, 'rgba(255,255,255,0)');
     g.fillStyle = gr;
-    g.fillRect(pad, pad, imgW, imgH);
-    // delicate tiny gold dot at bottom chin
+    g.fillRect(m + pad, m + pad, imgW, imgH);
     g.fillStyle = 'rgba(185, 147, 87, 0.45)';
     g.beginPath();
-    g.arc(cw / 2, ch - 8, 2, 0, Math.PI * 2);
+    g.arc(m + cw / 2, m + ch - 8, 2, 0, Math.PI * 2);
     g.fill();
     return c;
   }
@@ -170,10 +176,11 @@
   }
 
   function resize() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    const mobile = window.innerWidth < 600;
+    dpr = Math.min(mobile ? 1.5 : 2, window.devicePixelRatio || 1);
     W = window.innerWidth; H = window.innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    const target = Math.round(Math.min(46, Math.max(16, (W * H) / 20000)));
+    const target = Math.round(Math.min(mobile ? 20 : 42, Math.max(12, (W * H) / 24000)));
     while (parts.length < target) { const p = {}; spawn(p, true); parts.push(p); }
     parts.length = target;
     placeProps();
@@ -182,6 +189,11 @@
   function frame(t) {
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
     last = t;
+    // yield mobile GPU while a page leaf is actively mid-flip
+    if (W < 600 && FB.Book && FB.Book.flipping && FB.Book.flipping() && !drops.length && !bursts.length) {
+      raf = running ? requestAnimationFrame(frame) : 0;
+      return;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     for (const p of parts) {
@@ -247,9 +259,6 @@
       ctx.translate(d.x, d.y);
       ctx.rotate(d.rot);
       ctx.scale(tiltX, 1);
-      ctx.shadowColor = 'rgba(18, 10, 4, 0.34)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 5;
       ctx.drawImage(d.card, -w / 2, -h / 2, w, h);
       ctx.restore();
     }
